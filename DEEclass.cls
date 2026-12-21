@@ -531,7 +531,7 @@ KOMA-script documentation for details.}]{fancyhdr}
 	\vfill	
 	\frontcourselabel
 	\vfill	
-	\includegraphics[width=6.5cm]{ISEP_logo.jpg} \\		
+	\includegraphics[width=6.5cm]{ISEP_logo.jpeg} \\		
 	{\scshape\large \department}\\
 	{\large \school}\\[1cm]
 	\DTMsetdatestyle{mydateformat}
@@ -552,7 +552,7 @@ KOMA-script documentation for details.}]{fancyhdr}
 	\ifdefined\coadvname {{\small\bf\coadvisorlabel:} \coadvname}\\[4pt] \fi
 	\ifdefined\companyname {{\small\bf\companylabel:} \companyname\\{\small\bf\supervisorlabel:} \supname}\\ \fi
 	\vfill
-	\includegraphics[width=6.5cm]{ISEP_logo.jpg} \\		
+	\includegraphics[width=6.5cm]{ISEP_logo.jpeg} \\		
 	{\scshape\large \department}\\
 	{\large \school}\\
 	{\normalsize Rua Dr. Ant\'{o}nio Bernardino de Almeida, 431, 4200--072 Porto}\\[1cm]
