@@ -10,6 +10,21 @@
 *.synctex.gz
 *.fls
 *.fdb_latexmk
+*.lof
+*.lot
+*.lol
+*.acn
+*.acr
+*.alg
+*.glg
+*.glo
+*.gls
+*.ist
+*.glsdefs
+*.slg
+*.syg
+*.syi
+*.brf
 
 # TeXposit internals — exclude cache, allow AI events log and instructions
 .texposit/*

@@ -2,37 +2,34 @@
 %	ABSTRACT PAGES
 %----------------------------------------------------------------------------------------
 
-% IMPORTANT NOTE: the abstract must always be written in two languages. If the dissertation
-% is written in Portuguese you have selected 'portuguese' as the language in the document class.
-% Therefore, the portuguese version of the abstract must come first, so write it in the
-% below area denoted by 'MAIN LANGUAGE ABSTRACT'. The english version follows in the
-% 'SECOND LANGUAGE ABSTRACT' section.
-% If the dissertation is written in English, first will come the abstract in English
-% ('MAIN LANGUAGE ABSTRACT') and then in Portuguese ('SECOND LANGUAGE ABSTRACT').
-
 \begin{abstract}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%% MAIN LANGUAGE ABSTRACT %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Este relatório técnico-científico, elaborado no âmbito da Unidade Curricular de Redes Inteligentes e Serviços (RINTE) do Mestrado em Engenharia Eletrotécnica e de Computadores (MEEC) do Instituto Superior de Engenharia do Porto (ISEP), documenta a conceção, implementação e validação de um sistema distribuído de Gestão de Tarefas baseado numa interface de programação de aplicações (API) segundo o estilo arquitetural \textit{Representational State Transfer} (REST).
 
-%----------------------------------------------------------------------------------------
+O trabalho dá continuidade ao protótipo inicial centrado em \textit{JavaFX} (Trabalho N.\textordmasculine~1), baseado em \textit{Jakarta Servlets} manuais, sessões por \textit{cookie} (\texttt{JSESSIONID}) e duas tabelas relacionais. Para superar essas limitações, a solução evolui para uma arquitetura em três camadas composta por dois clientes independentes (aplicação \textit{desktop} em \textit{JavaFX} e cliente \textit{Web} em HTML5/CSS3/JavaScript), um \textit{back-end} em \textit{Spring Boot~4.2.0} (empacotamento \texttt{WAR}, compatível com \textit{Apache Tomcat~11}) e uma base de dados \textit{MySQL} normalizada com cinco tabelas (\texttt{utilizadores}, \texttt{categorias}, \texttt{prioridades}, \texttt{tarefas} e \texttt{tokens\_autenticacao}).
 
-\vspace*{10mm} 
+Ao nível da segurança, substitui-se a gestão de sessão por autenticação \textit{stateless} com \textit{JSON Web Tokens} (JWT, HS256) conjugada com controlo de revogação em base de dados (\texttt{usado} e \texttt{expira\_em}), adotando-se cifragem \textit{BCrypt} (custo~12) com retrocompatibilidade e migração transparente dos \textit{hashes} \textit{PBKDF2-HMAC-SHA256} (120\,000 iterações) herdados da primeira versão. A exposição remota para ensaios recorre a um túnel HTTPS reverso (\textit{ngrok}).
+
+O documento distingue rigorosamente os módulos já concluídos no repositório, os procedimentos técnicos de conclusão dos módulos pendentes e os protocolos experimentais reproduzíveis para validação funcional, de desempenho sob carga (1 a 100 utilizadores virtuais e distintos volumes de dados) e de usabilidade, reservando espaço estruturado para os resultados empíricos finais.
+
+\vspace*{6mm}
 \noindent
-\textbf{\keywordslabel}: 
-
+\textbf{\keywordslabel}: API REST, \textit{Spring Boot}, \textit{JavaFX}, \textit{MySQL}, \textit{JSON Web Tokens}, \textit{BCrypt}, Arquitetura em Três Camadas, Avaliação de Desempenho.
 %%%%%%%%%%%%%%%%%%%%%%%%% END OF THE MAIN LANGUAGE ABSTRACT %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \end{abstract}
+
 \begin{secondlangabstract}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%% SECOND LANGUAGE ABSTRACT %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+This technical-scientific report, prepared within the Intelligent Networks and Services (RINTE) course of the Master in Electrical and Computer Engineering (MEEC) at the Instituto Superior de Engenharia do Porto (ISEP), documents the design, implementation, and validation of a distributed Task Management system based on a Representational State Transfer (REST) Application Programming Interface (API).
 
+The work extends the initial \textit{JavaFX} prototype (Assignment~1), which relied on manual \textit{Jakarta Servlets}, cookie-based sessions (\texttt{JSESSIONID}), and two relational tables. To overcome those limitations, the system evolves into a three-tier architecture comprising two decoupled presentation clients (a \textit{JavaFX} desktop client and an HTML5/CSS3/JavaScript Web client), a \textit{Spring Boot~4.2.0} back-end (\texttt{WAR} packaging, compatible with \textit{Apache Tomcat~11}), and a normalized five-table \textit{MySQL} database (\texttt{utilizadores}, \texttt{categorias}, \texttt{prioridades}, \texttt{tarefas}, and \texttt{tokens\_autenticacao}).
 
+Regarding security, cookie sessions are replaced with stateless HMAC-SHA256 JSON Web Tokens (JWT) combined with database-backed revocation (\texttt{usado} and \texttt{expira\_em}), while \textit{BCrypt} (cost factor~12) protects passwords with transparent verification and migration for legacy \textit{PBKDF2-HMAC-SHA256} hashes (120\,000 iterations). Remote testing is enabled via an HTTPS reverse tunnel (\textit{ngrok}).
 
+The report transparently separates completed repository modules from remaining engineering tasks, providing reproducible implementation guidelines and experimental protocols for functional testing, performance and load evaluation (1 to 100 virtual users across varying data volumes), and usability assessment, with dedicated spaces for final empirical results.
 
-%----------------------------------------------------------------------------------------
-
-\vspace*{10mm} 
+\vspace*{6mm}
 \noindent
-\textbf{\keywordslabel}: 
-
+\textbf{\keywordslabel}: REST API, \textit{Spring Boot}, \textit{JavaFX}, \textit{MySQL}, JSON Web Tokens, \textit{BCrypt}, Three-Tier Architecture, Performance Evaluation.
 %%%%%%%%%%%%%%%%%%%%%%%%%% END OF THE SECOND LANGUAGE ABSTRACT %%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \end{secondlangabstract}
-

@@ -1,4 +1,119 @@
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% Chapter Template
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Capítulo 1 — Introdução
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\chapter{Introdução} 	% Main chapter title
-\label{Chapter1} 		% For referencing the chapter elsewhere, usage 
+\chapter{Introdução}
+\label{chap:introducao}
+
+Este capítulo enquadra o relatório técnico-científico desenvolvido na \gls{uc} de \gls{rinte} do \gls{meec}, especialização em Automação e Sistemas, no \gls{dee} do \gls{isep}. Apresenta-se a contextualização da evolução do sistema distribuído de Gestão de Tarefas desde o Trabalho N.\textordmasculine~1 até ao Trabalho N.\textordmasculine~2, definem-se os objetivos gerais e específicos, expõe-se o planeamento das atividades e descreve-se a organização do documento.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Contextualização}
+\label{sec:contextualizacao}
+
+A construção de sistemas distribuídos modernos assenta na separação rigorosa entre apresentação, lógica de negócio e persistência~\cite{Fowler2002}. A \gls{arquitetura_tres_camadas} impôs-se como paradigma de referência por assegurar independência tecnológica entre camadas e concentrar no servidor os mecanismos de autenticação, autorização e integridade dos dados.
+
+Na comunicação entre clientes heterogéneos e serviços remotos destaca-se o estilo arquitetural \gls{rest}, formalizado por Fielding~\cite{Fielding2000}. Uma \gls{api_rest} modela o domínio em recursos endereçáveis por \gls{uri}, manipulados através da semântica padronizada do protocolo \gls{http}~\cite{RFC9110} (\texttt{GET}, \texttt{POST}, \texttt{PUT}, \texttt{DELETE}) e representados em \gls{json}~\cite{RFC8259}. O princípio \gls{stateless} facilita a interoperabilidade entre aplicações \textit{desktop}, clientes \textit{Web} e ferramentas de teste~\cite{Richardson2013}.
+
+O presente projeto constitui a continuidade direta do Trabalho N.\textordmasculine~1~\cite{Junqueira2026T1}, centrado no estudo do \textit{JavaFX} (\textit{OpenJFX})~\cite{OpenJFXDocs,Pereira2020}, no qual se desenvolveu uma aplicação distribuída com cliente gráfico \textit{JavaFX}, interface \textit{Web} auxiliar, \textit{Jakarta Servlets} manuais em \textit{Apache Tomcat~11} e base de dados \textit{MySQL} com duas tabelas (\texttt{utilizadores} e \texttt{tarefas}). Conforme identificado no encerramento desse trabalho, subsistiam limitações relevantes: ausência de categorias, prioridades, descrições e prazos; sessões \textit{stateful} por \textit{cookie} (\texttt{JSESSIONID}) sem revogação em base de dados; serialização manual de \gls{json} e \gls{jdbc} direto sem \gls{orm_term}; e validação limitada a oito testes funcionais manuais locais.
+
+O Trabalho N.\textordmasculine~2 responde a estas limitações através de uma \gls{api_rest} em \textit{Spring Boot~4.2.0}~\cite{SpringBootDocs}, suportada por cinco tabelas normalizadas em \textit{MySQL}, autenticação \gls{stateless} com \gls{jwt_term}~\cite{RFC7519} e revogação persistida, e cifragem \gls{bcrypt}~\cite{Provos1999} retrocompatível com \gls{pbkdf2_term}~\cite{RFC8018}. A Tabela~\ref{tab:comparacao_t1_t2} resume a evolução técnica entre as duas fases.
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Evolução técnica entre o Trabalho N.\textordmasculine~1 e o Trabalho N.\textordmasculine~2.}
+	\label{tab:comparacao_t1_t2}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\begin{tabularx}{\textwidth}{L{2.8cm} Y Y}
+		\toprule
+		\tabhead{Dimensão} & \tabhead{Trabalho N.\textordmasculine~1 (\textit{JavaFX})} & \tabhead{Trabalho N.\textordmasculine~2 (\textit{API REST Spring Boot})} \\
+		\midrule
+		Apresentação & Cliente \textit{JavaFX} + \textit{Web} básico (título/estado) & Clientes \textit{JavaFX} + \textit{Web} evoluídos (\textit{Bearer} \gls{jwt}, categorias, prioridades, descrição, prazo) \\
+		\rowcolor{rowshade}
+		\textit{Back-end} & \textit{Jakarta Servlets} manuais em \textit{Tomcat~11} & \textit{Spring Boot~4.2.0} (Maven, \gls{war}, \textit{WebMVC}, \textit{Tomcat~11} embutido/externo) \\
+		\gls{json} e Validação & Construção manual (\texttt{Json.java}) e \texttt{JsonSimples.java} & Serialização automática (\textit{Jackson}) com \glspl{dto} e \textit{Bean Validation} \\
+		\rowcolor{rowshade}
+		Persistência & \gls{jdbc} direto (\texttt{Db.java}) e 2 tabelas & \textit{Spring Data \gls{jpa}}, \textit{Hibernate~7.4}, \textit{HikariCP} e 5 tabelas normalizadas \\
+		Segurança & \textit{Cookie} \texttt{JSESSIONID} e \gls{pbkdf2} (120\,000 it.) & \gls{jwt} (HS256) com revogação na BD (\texttt{usado}, \texttt{expira\_em}) e \gls{bcrypt} (custo 12) + migração \gls{pbkdf2} \\
+		\rowcolor{rowshade}
+		Validação & 8 testes funcionais manuais locais & 16 testes funcionais/segurança, carga (1--100 \glspl{vu}) via \texttt{localhost}/\textit{ngrok} e usabilidade \gls{sus} \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Objetivos}
+\label{sec:objetivos}
+
+O objetivo geral consiste em conceber, implementar e avaliar uma \gls{api_rest} segura, modular e escalável para Gestão de Tarefas numa \gls{arquitetura_tres_camadas}, desdobrando-se nos seguintes objetivos específicos:
+\begin{enumerate}
+	\item \textbf{Normalizar o modelo de dados:} consolidar cinco entidades relacionais (\texttt{utilizadores}, \texttt{categorias}, \texttt{prioridades}, \texttt{tarefas} e \texttt{tokens\_autenticacao}) com \gls{integridade_referencial} e acesso segundo o \gls{menor_privilegio}.
+	\item \textbf{Construir o \textit{back-end} \gls{rest} em \textit{Spring Boot}:} justificar a escolha face a \textit{Apache Axis2} e \textit{Jersey}, implementar o empacotamento \gls{war} compatível com \textit{Tomcat~11} e estruturar as camadas de modelo, repositório, segurança e controladores \gls{rest}.
+	\item \textbf{Reforçar autenticação e autorização:} aplicar \gls{jwt} (HS256) com revogação persistida, \gls{rbac_term} (\texttt{ADMIN} vs. \texttt{UTILIZADOR}) e \gls{bcrypt} (custo~12) com migração transparente dos \textit{hashes} \gls{pbkdf2} legados.
+	\item \textbf{Evoluir os clientes desacoplados:} preservar a separação entre apresentação e base de dados, especificando a adaptação de \textit{JavaFX} e \textit{Web} para \textit{Bearer} \gls{jwt} e novos campos de tarefa.
+	\item \textbf{Avaliar funcionalidade, desempenho e usabilidade:} estabelecer e executar protocolos reproduzíveis para validação funcional, impacto do volume de dados e carga concorrente (1--100 \glspl{vu}) sobre a \gls{latencia} e o \gls{throughput}, e avaliação de \gls{usabilidade} (\gls{sus}).
+\end{enumerate}
+
+Por compromisso de rigor científico, o documento distingue com clareza o código já integrado no repositório dos módulos finais e ensaios pendentes, fornecendo procedimentos exatos de execução e reservando espaços estruturados para os dados reais do autor.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Planeamento}
+\label{sec:planeamento}
+
+O projeto abrange nove semanas (2 de novembro de 2026 a 1 de janeiro de 2027, submissão de \texttt{T2\_1251561.zip}). A Tabela~\ref{tab:cronograma_t2} apresenta o cronograma global extraído do repositório (\textbf{1}: semana ativa; \textbf{0}: sem alocação), e a Tabela~\ref{tab:plano_remanescente} detalha as tarefas remanescentes a partir de 21 de dezembro de 2026.
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Cronograma global do Trabalho N.\textordmasculine~2 (9 semanas, 2/11/2026 a 1/1/2027).}
+	\label{tab:cronograma_t2}
+	\scriptsize
+	\setlength{\tabcolsep}{3pt}
+	\begin{tabularx}{\textwidth}{L{4.5cm} *{9}{C{0.72cm}}}
+		\toprule
+		\tabhead{Fases / Atividades} & \tabhead{S1} & \tabhead{S2} & \tabhead{S3} & \tabhead{S4} & \tabhead{S5} & \tabhead{S6} & \tabhead{S7} & \tabhead{S8} & \tabhead{S9} \\
+		 & 2/11 & 9/11 & 16/11 & 23/11 & 30/11 & 7/12 & 14/12 & 21/12 & 28/12 \\
+		\midrule
+		Pesquisa científica (\textit{b-on}, \gls{rest}, \textit{Spring Boot}, \gls{jpa}, \gls{jwt}) & \gantton & \gantton & \gantton & \gantton & \gantton & \gantton & \gantton & \ganttoff & \ganttoff \\
+		Especificação, Modelo \gls{er} (5 tabelas) e Diagramas & \gantton & \gantton & \gantton & \ganttoff & \gantton & \ganttoff & \ganttoff & \ganttoff & \ganttoff \\
+		Base de Dados \textit{MySQL}, \gls{tls}/\gls{rsa} e Túnel \textit{ngrok} & \ganttoff & \gantton & \gantton & \gantton & \gantton & \gantton & \ganttoff & \ganttoff & \ganttoff \\
+		\textit{Back-end Core} (\texttt{.model}, \texttt{.repository}, \gls{bcrypt}) & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \gantton & \gantton & \ganttoff & \ganttoff \\
+		\gls{jwt}, \texttt{.dto}, \texttt{.controller} e Evolução \textit{JavaFX}/\textit{Web} & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \gantton & \ganttoff \\
+		Validação Funcional, Segurança e Carga (1--100 \glspl{vu}) & \ganttoff & \ganttoff & \ganttoff & \gantton & \gantton & \ganttoff & \ganttoff & \gantton & \gantton \\
+		Relatório \LaTeX{}, Apresentação e \texttt{T2\_1251561.zip} & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \gantton & \gantton \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Plano operacional de conclusão das tarefas remanescentes (21/12/2026 a 01/01/2027).}
+	\label{tab:plano_remanescente}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\begin{tabularx}{\textwidth}{C{0.7cm} C{1.7cm} L{4.5cm} Y}
+		\toprule
+		\tabhead{Prio.} & \tabhead{Datas} & \tabhead{Tarefa Técnica} & \tabhead{Critério de Conclusão} \\
+		\midrule
+		1 & 21 dez & Finalizar \texttt{JwtService}, \texttt{JwtAuthenticationFilter}, \texttt{SecurityConfig} e ajustar \texttt{SecurityProperties} & Emissão/validação HS256 com verificação de \texttt{usado = false} e \texttt{expira\_em} na BD \\
+		\rowcolor{rowshade}
+		2 & 21--22 dez & Implementar \texttt{.dto}, \texttt{.controller} e \texttt{@RestControllerAdvice} & Todos os \glspl{endpoint} em \gls{json} com códigos \gls{http} 200/201/400/401/403/404/409 \\
+		3 & 23--24 dez & Validação funcional e segurança (\textit{Postman}) & Ciclo Registo $\rightarrow$ Login $\rightarrow$ \gls{crud} $\rightarrow$ \gls{rbac} $\rightarrow$ Logout $\rightarrow$ rejeição 401 \\
+		\rowcolor{rowshade}
+		4 & 25--26 dez & Atualizar \textit{JavaFX} e \textit{Web} (\texttt{Api.java}, \texttt{AppTarefas.java}, \texttt{index.html}) & \textit{Bearer} \gls{jwt}, categorias, prioridades, descrição, prazo e capturas de ecrã \\
+		5 & 27--28 dez & Ensaios de desempenho/carga e \gls{war} & 1--100 \glspl{vu} (\texttt{localhost}/\textit{ngrok}), volumes $V_1$--$V_3$ e \texttt{./mvnw clean package} \\
+		\rowcolor{rowshade}
+		6--7 & 29 dez -- 01 jan & Ensaio \gls{sus}, revisão final, apresentação e \texttt{T2\_1251561.zip} & Tabelas preenchidas, segredos externalizados e submissão antes das 23:59 \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\begin{espacoautor}[Registo Final de Cumprimento do Planeamento]
+Espaço reservado para registar datas efetivas de fecho das Prioridades~1 a~7, eventuais desvios nas Semanas~8--9 e o \textit{hash} do \textit{commit} final correspondente à entrega de \texttt{T2\_1251561.zip}.
+\end{espacoautor}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Organização do Documento}
+\label{sec:organizacao}
+
+O relatório organiza-se em cinco capítulos, antecedidos pelo Resumo, \textit{Abstract}, índices, Glossário e Lista de Acrónimos, e encerrados pela Bibliografia: o \textbf{Capítulo~\ref{chap:introducao}} apresenta o enquadramento, objetivos e planeamento; o \textbf{Capítulo~\ref{chap:problema}} define o problema e especifica os requisitos funcionais e técnicos; o \textbf{Capítulo~\ref{chap:solucao}} detalha as tecnologias, arquitetura, modelo de dados, \textit{front-end} e \textit{back-end}; o \textbf{Capítulo~\ref{chap:testes}} documenta os testes funcionais, de desempenho, de usabilidade e a discussão crítica; e o \textbf{Capítulo~\ref{chap:conclusao}} sintetiza resultados, limitações e desenvolvimento futuro.

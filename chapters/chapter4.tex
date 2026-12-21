@@ -1,0 +1,294 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Capítulo 4 — Testes e Avaliação
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Testes e Avaliação}
+\label{chap:testes}
+
+Este capítulo estrutura a validação da solução nas vertentes funcional e de segurança (Secção~\ref{sec:testes_funcionais}), de desempenho sob volume de dados e carga concorrente (Secção~\ref{sec:testes_desempenho}) e de usabilidade (Secção~\ref{sec:testes_usabilidade}), concluindo com a discussão crítica (Secção~\ref{sec:discussao}) e o sumário (Secção~\ref{sec:sumario_cap4}). Por rigor metodológico, distinguem-se explicitamente as medições preliminares reais existentes no repositório dos protocolos experimentais e tabelas preparadas para preenchimento após conclusão dos módulos das Semanas~8 e~9.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Funcionais}
+\label{sec:testes_funcionais}
+
+No Trabalho N.\textordmasculine~1~\cite{Junqueira2026T1} foram validados oito cenários funcionais sobre os \textit{Servlets} legados e os clientes \textit{JavaFX}/\textit{Web}, comprovando a separação de permissões entre \texttt{UTILIZADOR} e \texttt{ADMIN}. Para a nova \gls{api_rest} \textit{Spring Boot}, a Tabela~\ref{tab:testes_funcionais} define dezasseis cenários (\texttt{TF01}--\texttt{TF16}) abrangendo \gls{crud}, validação de entrada, migração \gls{pbkdf2}$\rightarrow$\gls{bcrypt}, \gls{rbac} e revogação \gls{jwt}.
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Plano de casos de teste funcionais e de segurança para a API REST \texttt{tarefas-api}.}
+	\label{tab:testes_funcionais}
+	\scriptsize
+	\setlength{\tabcolsep}{3pt}
+	\begin{tabularx}{\textwidth}{C{0.75cm} C{1.35cm} L{2.65cm} Y C{1.35cm} C{1.35cm}}
+		\toprule
+		\tabhead{ID} & \tabhead{Ator} & \tabhead{\textit{Endpoint}} & \tabhead{Cenário e Critério de Aceitação} & \tabhead{\gls{http}} & \tabhead{Estado} \\
+		\midrule
+		TF01 & Público & \texttt{GET /api/health} & Verificar disponibilidade sem \texttt{Authorization}. & \texttt{200} & \apreencher \\
+		\rowcolor{rowshade}
+		TF02 & Público & \texttt{POST /api/auth/register} & Registar utilizador válido; confirmar \textit{hash} \texttt{\$2a\$12\$} na BD. & \texttt{201} & \apreencher \\
+		TF03 & Público & \texttt{POST /api/auth/register} & Registar \texttt{username}/\texttt{email} duplicado; confirmar conflito. & \texttt{409} & \apreencher \\
+		\rowcolor{rowshade}
+		TF04 & Público & \texttt{POST /api/auth/login} & Autenticar \texttt{eduardo} (\gls{pbkdf2}); confirmar \gls{jwt}, BD e migração \gls{bcrypt}. & \texttt{200} & \apreencher \\
+		TF05 & Público & \texttt{POST /api/auth/login} & Submeter palavra-passe incorreta; resposta genérica. & \texttt{401} & \apreencher \\
+		\rowcolor{rowshade}
+		TF06 & Público & \texttt{GET /categorias}, \texttt{/prioridades} & Listar metadados; prioridades ordenadas por \texttt{nivel} (1--3). & \texttt{200} & \apreencher \\
+		TF07 & \texttt{UTIL.} & \texttt{GET /api/auth/me} & Consultar perfil com \gls{jwt}; confirmar ausência de \texttt{passwordHash}. & \texttt{200} & \apreencher \\
+		\rowcolor{rowshade}
+		TF08 & \texttt{UTIL.} & \texttt{POST /api/tarefas} & Criar tarefa com descrição, categoria, prioridade e \textit{deadline}. & \texttt{201} & \apreencher \\
+		TF09 & \texttt{UTIL.} & \texttt{POST /api/tarefas} & Enviar título vazio ou $>100$ car.; validar erro \textit{Bean Validation}. & \texttt{400} & \apreencher \\
+		\rowcolor{rowshade}
+		TF10 & \texttt{UTIL.} & \texttt{GET /api/tarefas} & Listar tarefas próprias; sem fugas de tarefas de terceiros. & \texttt{200} & \apreencher \\
+		TF11 & \texttt{UTIL.} & \texttt{PUT /api/tarefas/\{id\}} & Editar própria (\texttt{200}) e tentar editar tarefa alheia (\texttt{403}/\texttt{404}). & \texttt{200}/\texttt{403} & \apreencher \\
+		\rowcolor{rowshade}
+		TF12 & \texttt{UTIL.} & \texttt{DELETE /api/tarefas/\{id\}} & Tentar eliminar tarefa com papel \texttt{UTILIZADOR}. & \texttt{403} & \apreencher \\
+		TF13 & \texttt{ADMIN} & \texttt{GET}, \texttt{DELETE /api/tarefas} & Listar todas as tarefas e eliminar tarefa de outro utilizador. & \texttt{200}/\texttt{204} & \apreencher \\
+		\rowcolor{rowshade}
+		TF14 & \texttt{ADMIN}/\texttt{U.} & \texttt{GET/POST/DEL /utilizadores} & Gestão completa por \texttt{ADMIN} e bloqueio (\texttt{403}) a \texttt{UTILIZADOR}. & \texttt{200}/\texttt{403} & \apreencher \\
+		TF15 & Autentic. & \texttt{POST /api/auth/logout} & Terminar sessão; confirmar \texttt{usado = true} na BD. & \texttt{200} & \apreencher \\
+		\rowcolor{rowshade}
+		TF16 & Revogado & \texttt{GET /api/tarefas} & Reutilizar o \gls{jwt} após \texttt{TF15}; rejeição imediata. & \texttt{401} & \apreencher \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+O repositório versiona já a coleção \path{P_Tarefas/projeto1/postman/collections/Testes_ngrok.postman_collection.json} (Listagem~\ref{lst:postman_collection}), com o cabeçalho de \textit{bypass} do \textit{ngrok} e asserções \texttt{pm.test} de código \texttt{200} e tempo $< \SI{2000}{\milli\second}$.
+
+\begin{lstlisting}[language=JSON, caption={Excerto da coleção real \texttt{Testes\_ngrok.postman\_collection.json} no repositório.}, label={lst:postman_collection}]
+{
+  "name": "1. GET Tarefas (Página WebApp)",
+  "event": [{ "listen": "test", "script": { "exec": [
+    "pm.test(\"Status code é 200 OK\", () => pm.response.to.have.status(200));",
+    "pm.test(\"Tempo < 2000ms\", () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+  ]}}],
+  "request": {
+    "method": "GET",
+    "header": [{ "key": "ngrok-skip-browser-warning", "value": "true" }],
+    "url": { "raw": "https://untreated-unmanaged-grove.ngrok-free.dev/tarefas/" }
+  }
+}
+\end{lstlisting}
+
+\begin{guiaexecucao}[Como Executar a Bateria Funcional (\texttt{TF01}--\texttt{TF16}) e Testes \textit{JUnit}]
+\begin{enumerate}[leftmargin=0.45cm]
+	\item Repor a BD com \texttt{gestao\_tarefas.sql}, iniciar \textit{MySQL} (\texttt{brew services start mysql}) e arrancar \texttt{./mvnw spring-boot:run}.
+	\item Expandir a coleção \textit{Postman} com variáveis \texttt{baseUrl}, \texttt{tokenAdmin}, \texttt{tokenUser} e \texttt{tarefaId}, capturando o \gls{jwt} no \textit{Post-response} de \texttt{TF04} (\texttt{pm.collectionVariables.set("tokenUser", pm.response.json().token)}).
+	\item Correr \texttt{TF01}--\texttt{TF16} no \textit{Collection Runner}, validar a BD (\textit{hash} \texttt{\$2a\$12\$} e \texttt{usado = 1}) e executar \texttt{./mvnw test} para os testes \textit{JUnit~5} de contexto e segurança.
+\end{enumerate}
+\end{guiaexecucao}
+
+\begin{espacoautor}[Evidências da Validação Funcional]
+Substituir cada \apreencher{} na Tabela~\ref{tab:testes_funcionais} pelo resultado observado e inserir neste espaço a captura do sumário do \textit{Postman Collection Runner} e da verificação \gls{sql} de migração \gls{bcrypt} e revogação \gls{jwt}.
+\end{espacoautor}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Desempenho}
+\label{sec:testes_desempenho}
+
+A avaliação de desempenho analisa: (i) a influência do \textbf{volume de dados} na \gls{latencia} de cada caso de uso; e (ii) o \textbf{impacto da carga concorrente} no \textbf{caso de uso de maior latência}.
+
+\subsection{Ambiente, Métricas e Observações Preliminares Reais}
+
+Em ambiente \textit{MacBook Air M2} (\textit{macOS Apple Silicon}), \textit{MySQL~26.10} local e túnel \textit{ngrok~3.39.13} (região Europa), as únicas medições reais já registadas no repositório correspondem à latência base do túnel de \SI{45}{\milli\second} (Figura~\ref{fig:tunel_ngrok}) e ao pedido funcional preliminar \path{GET https://untreated-unmanaged-grove.ngrok-free.dev/tarefas/}, que devolveu \texttt{200 OK} entre \SI{580}{\milli\second} e \SI{1550}{\milli\second}. Os ensaios sistemáticos sobre \texttt{tarefas-api} serão executados segundo as métricas formais:
+\begin{equation}
+	\bar{L} = \frac{1}{N_{\text{ok}}} \sum_{i=1}^{N_{\text{ok}}} L_i \; [\si{\milli\second}],
+	\quad
+	\lambda = \frac{N_{\text{ok}}}{T} \; [\text{req/s}],
+	\quad
+	E = \frac{N_{\text{err}}}{N_{\text{tot}}} \times \SI{100}{\percent},
+	\quad
+	N_{\text{VU}} \approx \lambda \cdot \frac{\bar{L}}{1000}
+	\label{eq:metricas_desempenho}
+\end{equation}
+complementadas pelos \glspl{percentil_latencia} $p_{50}$, $p_{90}$, $p_{95}$ e $p_{99}$, permitindo verificar pela Lei de Little o ponto de saturação onde o aumento de \glspl{vu} deixa de elevar $\lambda$ e agrava $\bar{L}$.
+
+\subsection{Volume de Dados e Latência por Caso de Uso}
+
+Para quantificar a sensibilidade ao tamanho das tabelas sem alterar o código da \gls{api}, definem-se três volumes controlados gerados pelo procedimento \gls{sql} reproduzível da Listagem~\ref{lst:sql_povoamento}: $V_1$ (10 utilizadores, 100 tarefas), $V_2$ (50 utilizadores, 1\,000 tarefas) e $V_3$ (200 utilizadores, 10\,000 tarefas). Para cada volume, medem-se 30 execuções sequenciais ($1\text{ VU}$, após 5 pedidos de aquecimento da \textit{JVM}) e registam-se $\bar{L}$ e $p_{95}$ na Tabela~\ref{tab:latencia_volume}.
+
+\begin{lstlisting}[language=SQL, caption={Procedimento \gls{sql} reproduzível para povoamento dos volumes $V_1$, $V_2$ e $V_3$ em \textit{MySQL}.}, label={lst:sql_povoamento}]
+DELIMITER //
+CREATE PROCEDURE gerar_volume_teste(IN num_users INT, IN num_tarefas INT)
+BEGIN
+  DECLARE i INT DEFAULT 1; DECLARE uid_base INT;
+  WHILE i <= num_users DO
+    INSERT IGNORE INTO utilizadores (username, nome, email, password_hash, papel, estado)
+    VALUES (CONCAT('user_perf_', i), CONCAT('Teste ', i), CONCAT('p', i, '@isep.ipp.pt'),
+            '$2a$12$SUBSTITUIR_POR_HASH_BCRYPT_VALIDO', 'UTILIZADOR', 'ATIVO');
+    SET i = i + 1;
+  END WHILE;
+  SELECT MIN(id) INTO uid_base FROM utilizadores WHERE username LIKE 'user_perf_%';
+  SET i = 1;
+  WHILE i <= num_tarefas DO
+    INSERT INTO tarefas (utilizador_id, categoria_id, prioridade_id, titulo, descricao, concluida, deadline)
+    VALUES (uid_base + MOD(i, num_users), 1 + MOD(i, 2), 1 + MOD(i, 3),
+            CONCAT('Tarefa perf #', i), CONCAT('Registo controlado ', i),
+            MOD(i, 2) = 0, DATE_ADD(NOW(), INTERVAL MOD(i, 30) DAY));
+    SET i = i + 1;
+  END WHILE;
+END //
+DELIMITER ;
+-- Invocar: CALL gerar_volume_teste(10,100); / (50,1000); / (200,10000);
+\end{lstlisting}
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Latência por caso de uso e volume de dados em \texttt{localhost:8080} (1 \gls{vu}, 30 repetições).}
+	\label{tab:latencia_volume}
+	\scriptsize
+	\setlength{\tabcolsep}{3.5pt}
+	\begin{tabularx}{\textwidth}{L{3.9cm} *{6}{C{1.35cm}}}
+		\toprule
+		& \multicolumn{2}{c}{\tabhead{$V_1$ (100 tarefas)}} & \multicolumn{2}{c}{\tabhead{$V_2$ (1\,000 tarefas)}} & \multicolumn{2}{c}{\tabhead{$V_3$ (10\,000 tarefas)}} \\
+		\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7}
+		\tabhead{Caso de Uso / \textit{Endpoint}} & \tabhead{$\bar{L}$ (ms)} & \tabhead{$p_{95}$ (ms)} & \tabhead{$\bar{L}$ (ms)} & \tabhead{$p_{95}$ (ms)} & \tabhead{$\bar{L}$ (ms)} & \tabhead{$p_{95}$ (ms)} \\
+		\midrule
+		\texttt{GET /api/health} & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher \\
+		\rowcolor{rowshade}
+		\texttt{POST /api/auth/register} (\gls{bcrypt}) & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher \\
+		\texttt{POST /api/auth/login} (\gls{bcrypt}) & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher \\
+		\rowcolor{rowshade}
+		\texttt{GET /api/categorias} / \texttt{/prioridades} & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher \\
+		\texttt{GET /api/tarefas} (\texttt{UTILIZADOR}) & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher \\
+		\rowcolor{rowshade}
+		\texttt{GET /api/tarefas} (\texttt{ADMIN}) & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher \\
+		\texttt{POST /api/tarefas} & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher \\
+		\rowcolor{rowshade}
+		\texttt{PUT /api/tarefas/\{id\}} & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher \\
+		\texttt{DELETE /api/tarefas/\{id\}} & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher \\
+		\rowcolor{rowshade}
+		\texttt{POST /api/auth/logout} & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\subsection{Impacto da Carga Concorrente no Caso de Uso de Maior Latência}
+
+Analiticamente, antecipam-se dois candidatos principais ao caso de uso de maior latência, a confirmar empiricamente pela Tabela~\ref{tab:latencia_volume}: (i) \textbf{perfil \textit{CPU-bound}} em \texttt{POST /api/auth/login} e \texttt{/register}, dado o custo intencional de $2^{12} = 4\,096$ rondas \gls{bcrypt}~\cite{Provos1999,OWASP_Password}; ou (ii) \textbf{perfil \textit{I/O-bound} e serialização} em \texttt{GET /api/tarefas} (\texttt{ADMIN} em $V_3$), devido à leitura e serialização \gls{json} de 10\,000 tarefas sem paginação, somada à validação de \texttt{tokens\_autenticacao} através do \gls{pool_ligacoes} \textit{HikariCP}. A Tabela~\ref{tab:carga_maior_latencia} estrutura o ensaio de carga nos cinco patamares definidos no repositório (1, 5, 10, 50 e 100 \glspl{vu}, \textit{Fixed Load Profile} durante \SI{15}{\second}), comparando \texttt{localhost:8080} e túnel \textit{ngrok}.
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Impacto da carga concorrente (\textit{Fixed Load Profile}, \SI{15}{\second}) no caso de uso de maior latência.}
+	\label{tab:carga_maior_latencia}
+	\scriptsize
+	\setlength{\tabcolsep}{3.5pt}
+	\begin{tabularx}{\textwidth}{C{1.4cm} C{0.9cm} C{1.3cm} C{1.35cm} C{1.2cm} C{1.2cm} C{1.2cm} C{1.2cm} C{1.35cm}}
+		\toprule
+		\tabhead{Canal} & \tabhead{\glspl{vu}} & \tabhead{Pedidos} & \tabhead{$\lambda$ (req/s)} & \tabhead{$\bar{L}$ (ms)} & \tabhead{$p_{50}$ (ms)} & \tabhead{$p_{95}$ (ms)} & \tabhead{$p_{99}$ (ms)} & \tabhead{Erro (\%)} \\
+		\midrule
+		\multirow{5}{*}{\texttt{localhost}} & 1 & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher \\
+		& 5 & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher \\
+		& 10 & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher \\
+		& 50 & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher \\
+		& 100 & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher \\
+		\midrule
+		\multirow{5}{*}{\textit{ngrok}} & 1 & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher \\
+		& 5 & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher \\
+		& 10 & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher \\
+		& 50 & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher \\
+		& 100 & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher & \apreencher \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\begin{guiaexecucao}[Como Executar os Ensaios de Desempenho no \textit{Postman} e \textit{ApacheBench}]
+\begin{enumerate}[leftmargin=0.45cm]
+	\item Definir \texttt{spring.jpa.show-sql=false} durante os ensaios (para não distorcer a latência com \textit{logs} de consola) e aquecer a \textit{JVM} com 20 pedidos prévios.
+	\item Executar os volumes $V_1$, $V_2$ e $V_3$ (Listagem~\ref{lst:sql_povoamento}), preencher a Tabela~\ref{tab:latencia_volume} e identificar o caso de uso com maior $p_{95}$.
+	\item No \textit{Postman}, abrir o caso selecionado $\rightarrow$ \textbf{Run} $\rightarrow$ \textbf{Performance} $\rightarrow$ \textbf{Fixed}, \textbf{15 s}, para \texttt{1}, \texttt{5}, \texttt{10}, \texttt{50} e \texttt{100 VUs} em \path{http://localhost:8080} e depois via \textit{ngrok} (com \path{ngrok-skip-browser-warning: true}). Opcionalmente, cruzar leituras \texttt{GET} com \texttt{ab -n 500 -c 50}.
+\end{enumerate}
+\end{guiaexecucao}
+
+\begin{espacoautor}[Gráficos de Latência e \textit{Throughput} (1 a 100 VUs)]
+Inserir neste espaço a identificação do caso de uso mais lento, os gráficos exportados do \textit{Postman} ($\bar{L}$, $p_{95}$, $p_{99}$ e $\lambda$ vs. \glspl{vu} em \texttt{localhost} vs. \textit{ngrok}) e a indicação do ponto de saturação observado.
+\end{espacoautor}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Usabilidade}
+\label{sec:testes_usabilidade}
+
+Segundo a norma ISO~9241-11:2018~\cite{ISO9241_11}, a \gls{usabilidade} avalia-se em \textbf{eficácia}, \textbf{eficiência} e \textbf{satisfação}. Adota-se um protocolo moderado com $n \ge 5$ participantes~\cite{Nielsen1994} composto por seis tarefas cronometradas (\texttt{TU1}--\texttt{TU6}, Tabela~\ref{tab:tarefas_usabilidade}) seguido do questionário padronizado \gls{sus_term}~\cite{Brooke1996} (Tabela~\ref{tab:questionario_sus}), cuja pontuação $\text{SUS}_k \in [0, 100]$ se obtém por:
+\begin{equation}
+	\text{SUS}_k = 2{,}5 \times \left[ \sum_{j \in \{1,3,5,7,9\}} (s_{k,j} - 1) + \sum_{j \in \{2,4,6,8,10\}} (5 - s_{k,j}) \right]
+	\label{eq:sus}
+\end{equation}
+interpretada segundo a escala de Bangor \textit{et al.}~\cite{Bangor2008} ($>68$: acima da média; $>71{,}4$: \textit{Bom}; $>85{,}5$: \textit{Excelente}).
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Guião de tarefas para avaliação empírica de eficácia e eficiência (\textit{JavaFX} e \textit{Web}).}
+	\label{tab:tarefas_usabilidade}
+	\scriptsize
+	\setlength{\tabcolsep}{3.5pt}
+	\begin{tabularx}{\textwidth}{C{0.8cm} C{1.6cm} Y C{1.45cm} C{1.45cm} C{1.45cm}}
+		\toprule
+		\tabhead{ID} & \tabhead{Perfil} & \tabhead{Tarefa Proposta ao Participante} & \tabhead{Sucesso (\%)} & \tabhead{Tempo (s)} & \tabhead{Erros} \\
+		\midrule
+		TU1 & Público & Registar conta nova e iniciar sessão com as credenciais criadas. & \apreencher & \apreencher & \apreencher \\
+		\rowcolor{rowshade}
+		TU2 & \texttt{UTILIZADOR} & Criar tarefa com título, descrição, categoria \textit{Trabalho}, prioridade \textit{Alta} e prazo. & \apreencher & \apreencher & \apreencher \\
+		TU3 & \texttt{UTILIZADOR} & Editar título e alternar estado de conclusão de uma tarefa. & \apreencher & \apreencher & \apreencher \\
+		\rowcolor{rowshade}
+		TU4 & \texttt{UTILIZADOR} & Terminar sessão e confirmar regresso ao ecrã de autenticação. & \apreencher & \apreencher & \apreencher \\
+		TU5 & \texttt{ADMIN} & Autenticar-se como administrador e eliminar tarefa de outro utilizador. & \apreencher & \apreencher & \apreencher \\
+		\rowcolor{rowshade}
+		TU6 & \texttt{ADMIN} & Criar novo utilizador no painel administrativo e verificar a listagem. & \apreencher & \apreencher & \apreencher \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Itens do questionário \gls{sus} (escala 1--5) para avaliação das interfaces \textit{JavaFX} e \textit{Web}.}
+	\label{tab:questionario_sus}
+	\scriptsize
+	\setlength{\tabcolsep}{3.5pt}
+	\begin{tabularx}{\textwidth}{C{0.7cm} Y C{1.75cm} C{1.75cm}}
+		\toprule
+		\tabhead{\#} & \tabhead{Afirmação (adaptação PT-PT de Brooke~\cite{Brooke1996})} & \tabhead{\textit{JavaFX}} & \tabhead{\textit{Web}} \\
+		\midrule
+		1 & Penso que gostaria de utilizar esta aplicação com frequência. & \apreencher & \apreencher \\
+		\rowcolor{rowshade}
+		2 & Considerei a aplicação desnecessariamente complexa. & \apreencher & \apreencher \\
+		3 & Achei a aplicação fácil de utilizar. & \apreencher & \apreencher \\
+		\rowcolor{rowshade}
+		4 & Penso que precisaria de apoio técnico para utilizar esta aplicação. & \apreencher & \apreencher \\
+		5 & Considerei que as funcionalidades estavam bem integradas. & \apreencher & \apreencher \\
+		\rowcolor{rowshade}
+		6 & Achei que existia demasiada inconsistência nesta aplicação. & \apreencher & \apreencher \\
+		7 & Imagino que a maioria das pessoas aprenderia a utilizá-la rapidamente. & \apreencher & \apreencher \\
+		\rowcolor{rowshade}
+		8 & Considerei a aplicação muito incómoda de utilizar. & \apreencher & \apreencher \\
+		9 & Senti-me muito confiante ao utilizar a aplicação. & \apreencher & \apreencher \\
+		\rowcolor{rowshade}
+		10 & Precisei de aprender muitas coisas antes de começar a utilizá-la. & \apreencher & \apreencher \\
+		\midrule
+		\multicolumn{2}{r}{\textbf{Pontuação média global \gls{sus} (0--100) / Desvio-padrão:}} & \apreencher & \apreencher \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\begin{espacoautor}[Síntese Empírica do Estudo de Usabilidade]
+Recrutar $n \ge 5$ participantes sem contacto prévio com o código, cronometrar \texttt{TU1}--\texttt{TU6}, aplicar a Equação~\eqref{eq:sus} e registar neste espaço o número efetivo de participantes, a pontuação \gls{sus} final, a classificação adjetiva e as melhorias ergonómicas sugeridas.
+\end{espacoautor}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Discussão}
+\label{sec:discussao}
+
+A análise crítica do sistema estrutura-se em quatro eixos fundamentais:
+\begin{enumerate}
+	\item \textbf{Manutenibilidade e rigor arquitetural (T1 $\rightarrow$ T2):} a transição de \textit{Servlets} manuais para \textit{Spring Boot~4.2.0}, \textit{Spring Data \gls{jpa}} e \textit{Spring Security} elimina a serialização artesanal de \gls{json} e centraliza a validação e o \gls{rbac}, compensando largamente o esforço inicial de configuração (\texttt{SecurityProperties}, \gls{tls}/\gls{rsa} no \textit{MySQL~26.10} e \gls{war} com \textit{Tomcat} \texttt{provided}).
+	\item \textbf{Compromisso segurança vs. desempenho:} o \gls{bcrypt} com custo~12 protege eficazmente contra força bruta \textit{offline}, mas torna \texttt{/login} e \texttt{/register} exigentes em CPU sob alta concorrência; de igual modo, a validação de \texttt{tokens\_autenticacao} em cada pedido assegura revogação imediata após \textit{logout}, introduzindo uma consulta indexada adicional mitigada pelo índice \texttt{UNIQUE} e por \texttt{open-in-view=false}.
+	\item \textbf{Sobrecarga do túnel \textit{ngrok} vs. \texttt{localhost}:} os tempos preliminares de \SI{580}{\milli\second} a \SI{1550}{\milli\second} via \textit{ngrok} (com \SI{45}{\milli\second} de transporte de base) demonstram a importância de executar os patamares de 1 a 100 \glspl{vu} em ambos os canais para distinguir saturação real do servidor de latência/limitações do túnel externo.
+	\item \textbf{Complementaridade dos clientes (\textit{JavaFX} vs. \textit{Web}):} a coexistência de ambos os clientes sobre a mesma \gls{api_rest} valida o desacoplamento arquitetural, permitindo confrontar empiricamente a experiência nativa (\textit{JavaFX}) com o acesso imediato sem instalação (\textit{Web}).
+\end{enumerate}
+
+\begin{espacoautor}[Discussão Quantitativa Final]
+Após preencher as Tabelas~\ref{tab:testes_funcionais} a~\ref{tab:questionario_sus}, integrar neste espaço a verificação final de \texttt{RT01}--\texttt{RT10}, a interpretação do ponto de saturação sob carga à luz da Lei de Little~\eqref{eq:metricas_desempenho} e o confronto crítico entre os resultados \gls{sus} de \textit{JavaFX} e \textit{Web}.
+\end{espacoautor}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Sumário}
+\label{sec:sumario_cap4}
+
+Este capítulo definiu a validação funcional e de segurança (16 cenários \texttt{TF01}--\texttt{TF16}), o protocolo de avaliação de desempenho por volume de dados ($V_1$--$V_3$) e carga concorrente (1--100 \glspl{vu} no caso mais lento), a metodologia de usabilidade (\texttt{TU1}--\texttt{TU6} e \gls{sus}) e os eixos de discussão técnica.

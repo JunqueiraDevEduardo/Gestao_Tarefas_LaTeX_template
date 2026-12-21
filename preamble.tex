@@ -1,4 +1,3 @@
-
 % FYI, the following packages are preloaded with the document class:
 % longtable, xcolor, graphicx, booktabs, caption, csquotes, hyperref,
 % calc, listings, datetime2, siunitx, geometry, enumitem
@@ -13,33 +12,158 @@
 \usepackage{subcaption}		% enables subfigures
 \usepackage{lscape}			% for landscape mode
 \usepackage{verbatim}		% new verbatim environment, \begin{comment}...\end{comment}, \verbatiminput
-%\usepackage{pgfgantt}		% for Gantt charts, see https://ctan.org/pkg/pgfgantt
+\usepackage{array}			% extended column specifications
+\usepackage{tabularx}		% auto-width tables
+\usepackage{colortbl}		% table row/cell shading
+\usepackage[patch=none]{microtype}	% refined typography without footnote patch warning
+\usepackage[most]{tcolorbox}% structured callout boxes for guides and author spaces
+\usepackage{tikz}			% vector diagrams (architecture, ER, sequence, use cases)
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.multipart,fit,backgrounds,calc,shadows.blur}
 
-%add extra packages if needed here
+\setcounter{tocdepth}{2}
+\setlist{itemsep=2pt, topsep=3pt, parsep=0pt}
+\emergencystretch=2em
+\AtBeginEnvironment{table}{\singlespacing}
+\AtBeginEnvironment{longtable}{\singlespacing}
+\AtBeginEnvironment{lstlisting}{\singlespacing}
+\AtBeginEnvironment{thebibliography}{\singlespacing\small}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% temp packages
-\usepackage{lipsum}						% for fake text
-%\usepackage[textsize=tiny]{todonotes}   % enable To-do notes, use the option "disable" to hide all notes, usage \todo{}
+% \usepackage{lipsum}						% disabled for final document
+% \usepackage[textsize=tiny]{todonotes}		% optional inline to-do notes
+% \usepackage{draftwatermark}				% uncomment only if a DRAFT watermark is required
+% \SetWatermarkText{**DRAFT**}
 
-\usepackage{draftwatermark}			% prints a watermark overlay, uncomment if needed
-\SetWatermarkText{**DRAFT**}
-%\SetWatermarkScale{1}
-%\SetWatermarkColor[gray]{0.8}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% color palette
+\definecolor{isepblue}{RGB}{32,68,108}
+\definecolor{isepaccent}{RGB}{47,111,168}
+\definecolor{iseplight}{RGB}{238,244,250}
+\definecolor{guidebg}{RGB}{241,246,252}
+\definecolor{guideframe}{RGB}{47,111,168}
+\definecolor{authorbg}{RGB}{254,250,240}
+\definecolor{authorframe}{RGB}{184,115,24}
+\definecolor{codebg}{RGB}{248,249,251}
+\definecolor{codecomment}{RGB}{76,106,133}
+\definecolor{codekeyword}{RGB}{24,72,132}
+\definecolor{codestring}{RGB}{140,48,48}
+\definecolor{ganttactive}{RGB}{47,111,168}
+\definecolor{ganttplan}{RGB}{204,221,238}
+\definecolor{rowshade}{RGB}{245,247,250}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% bibliography title
+\addto{\captionsportuguese}{%
+	\renewcommand{\bibname}{Bibliografia}%
+	\renewcommand{\reftocname}{Bibliografia}%
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% listings UTF-8 & style
+\lstset{
+	inputencoding=utf8,
+	extendedchars=true,
+	backgroundcolor=\color{codebg},
+	basicstyle=\footnotesize\ttfamily,
+	keywordstyle=\bfseries\color{codekeyword},
+	commentstyle=\itshape\color{codecomment},
+	stringstyle=\color{codestring},
+	numbers=left,
+	numberstyle=\tiny\color{gray},
+	stepnumber=1,
+	numbersep=8pt,
+	xleftmargin=2em,
+	frame=tb,
+	rulecolor=\color{gray!50},
+	framexleftmargin=1.5em,
+	aboveskip=5mm,
+	belowskip=3mm,
+	showspaces=false,
+	showstringspaces=false,
+	showtabs=false,
+	tabsize=2,
+	captionpos=b,
+	breaklines=true,
+	breakatwhitespace=false,
+	literate=
+		{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+		{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+		{à}{{\`a}}1 {è}{{\`e}}1 {ì}{{\`i}}1 {ò}{{\`o}}1 {ù}{{\`u}}1
+		{À}{{\`A}}1 {È}{{\`E}}1 {Ì}{{\`I}}1 {Ò}{{\`O}}1 {Ù}{{\`U}}1
+		{â}{{\^a}}1 {ê}{{\^e}}1 {î}{{\^i}}1 {ô}{{\^o}}1 {û}{{\^u}}1
+		{Â}{{\^A}}1 {Ê}{{\^E}}1 {Î}{{\^I}}1 {Ô}{{\^O}}1 {Û}{{\^U}}1
+		{ã}{{\~a}}1 {õ}{{\~o}}1 {Ã}{{\~A}}1 {Õ}{{\~O}}1
+		{ç}{{\c{c}}}1 {Ç}{{\c{C}}}1
+		{º}{{\textordmasculine}}1 {ª}{{\textordfeminine}}1
+		{—}{{---}}1 {–}{{--}}1 {€}{{\texteuro}}1
+}
+
+\lstdefinelanguage{JSON}{
+	basicstyle=\footnotesize\ttfamily,
+	string=[s]{"}{"},
+	stringstyle=\color{codestring},
+	morecomment=[l]{//},
+	keywords={true,false,null},
+	keywordstyle=\bfseries\color{codekeyword}
+}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% settings
 \AtBeginDocument{					% Rendered PDF metadata:
-\hypersetup{pdftitle=\ttitle} 	    % Sets the PDF title to your dissertation title
-\hypersetup{pdfauthor=\authorname} 	% Sets the PDF author to your name
+	\hypersetup{pdftitle=\ttitle} 	    % Sets the PDF title to your dissertation title
+	\hypersetup{pdfauthor=\authorname} 	% Sets the PDF author to your name
+}
+
+\sisetup{
+	output-decimal-marker = {,},
+	group-separator = {\,},
+	group-minimum-digits = 4
 }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% user macros
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
-%....
+% Box for factual step-by-step guides ("como implementar / como executar")
+\newtcolorbox{guiaexecucao}[1][Procedimento de Execução]{
+	breakable,
+	enhanced,
+	colback=guidebg,
+	colframe=guideframe,
+	coltitle=white,
+	fonttitle=\bfseries\small,
+	fontupper=\small\singlespacing,
+	title={#1},
+	boxrule=0.7pt,
+	arc=2pt,
+	left=8pt,
+	right=8pt,
+	top=5pt,
+	bottom=5pt,
+	before skip=6pt,
+	after skip=6pt
+}
 
+% Box reserving explicit space for author's empirical data, screenshots, or conclusions
+\newtcolorbox{espacoautor}[1][Espaço Reservado ao Autor]{
+	breakable,
+	enhanced,
+	colback=authorbg,
+	colframe=authorframe,
+	coltitle=white,
+	fonttitle=\bfseries\small,
+	fontupper=\small\singlespacing,
+	title={#1},
+	boxrule=0.7pt,
+	borderline={0.8pt}{0pt}{authorframe,dashed},
+	arc=2pt,
+	left=8pt,
+	right=8pt,
+	top=5pt,
+	bottom=5pt,
+	before skip=6pt,
+	after skip=6pt
+}
 
-
-
-
-
-
-
+% Compact inline placeholder macro for table cells awaiting real measurements
+\newcommand{\apreencher}{\textit{[A preencher]}}
+\newcommand{\gantton}{\cellcolor{ganttactive}\textcolor{white}{\textbf{1}}}
+\newcommand{\ganttoff}{\cellcolor{gray!15}0}
+\newcommand{\ganttpend}{\cellcolor{ganttplan}\textbf{P}}

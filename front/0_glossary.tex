@@ -1,26 +1,141 @@
 %----------------------------------------------------------------------------------------
-%	GLOSSARY
+%	GLOSSARY (PT-PT)
 %----------------------------------------------------------------------------------------
 
-% Only the used entries will be displayed in the printed list, ie, you need to used a term at least once
-% In italic if not in the main document language
-
-% terms definition usage:
-% \newglossaryentry{<tag>}{name={<term>},description={<description of the term>}}
-
-\newglossaryentry{gloss}{
-name={glossário}, 
-description={é uma lista alfabética de termos de um determinado domínio de conhecimento com a definição desses mesmos termos.},
+\newglossaryentry{api_rest}{
+	name={API REST},
+	description={interface de programação de aplicações concebida segundo as restrições do estilo arquitetural \textit{Representational State Transfer}, expondo recursos identificáveis por URI e manipulados através de métodos padronizados do protocolo HTTP.},
+	sort={API REST}
 }
 
-\newglossaryentry{pack}{
-name={\textit{package}}, 
-description={é um ficheiro ou conjunto de ficheiros que contêm comandos \LaTeX{} extra que adicionam novas funcionalidades de estilo ou modificam aquelas já existentes.},
-sort={package}	%needed for sorting when using LaTeX commands in the 'name' field
+\newglossaryentry{arquitetura_tres_camadas}{
+	name={arquitetura em três camadas},
+	description={modelo arquitetural distribuído que separa logicamente uma aplicação em camada de apresentação (\textit{front-end}), camada de lógica de negócio (\textit{back-end}) e camada de persistência de dados (SGBD).},
+	sort={arquitetura em tres camadas}
 }
 
-\newglossaryentry{lipsum}{
-name={\textit{Lorem Ipsum}}, 
-description={é uma sequência de palavras, geralmente latinas, utilizada para preencher o espaço destinado a texto numa publicação, por forma a testar as opções de formatação e edição e o arranjo dos elementos gráficos antes da inserção do conteúdo.},
-sort={Lorem Ipsum}
+\newglossaryentry{bcrypt}{
+	name={\textit{BCrypt}},
+	description={função adaptativa de derivação de chaves baseada na cifra \textit{Blowfish}, concebida especificamente para o armazenamento seguro de palavras-passe mediante sal aleatório e fator de custo configurável.},
+	sort={BCrypt}
+}
+
+\newglossaryentry{cors_term}{
+	name={\textit{Cross-Origin Resource Sharing}},
+	description={mecanismo padronizado baseado em cabeçalhos HTTP que permite a um servidor indicar explicitamente que origens externas (esquema, domínio ou porta) têm autorização para aceder aos seus recursos a partir de um navegador \textit{Web}.},
+	sort={Cross-Origin Resource Sharing}
+}
+
+\newglossaryentry{dto_term}{
+	name={\textit{Data Transfer Object}},
+	description={objeto de estrutura simples utilizado para transportar dados serializados entre a camada de apresentação e a camada de negócio, evitando a exposição direta das entidades de persistência na interface da API.},
+	sort={Data Transfer Object}
+}
+
+\newglossaryentry{endpoint}{
+	name={\textit{endpoint}},
+	description={ponto de acesso lógico exposto por um serviço \textit{Web}, definido pela combinação de um endereço URI e de um método HTTP, através do qual os clientes invocam operações sobre um recurso.},
+	sort={endpoint}
+}
+
+\newglossaryentry{hash_criptografico}{
+	name={\textit{hash} criptográfico},
+	description={resultado de tamanho fixo produzido por uma função unidirecional sobre uma sequência arbitrária de dados, utilizada na proteção de palavras-passe de forma a impedir a recuperação do texto original.},
+	sort={hash criptografico}
+}
+
+\newglossaryentry{integridade_referencial}{
+	name={integridade referencial},
+	description={propriedade de uma base de dados relacional que assegura que cada valor de chave estrangeira corresponde a um registo existente na tabela referenciada ou assume valor nulo quando permitido.},
+	sort={integridade referencial}
+}
+
+\newglossaryentry{jwt_term}{
+	name={\textit{JSON Web Token}},
+	description={formato compacto, autossuficiente e seguro para transmissão em URL, especificado pela RFC~7519, que representa declarações (\textit{claims}) entre duas partes sob a forma de objeto JSON assinado digitalmente.},
+	sort={JSON Web Token}
+}
+
+\newglossaryentry{latencia}{
+	name={latência},
+	description={intervalo de tempo decorrido entre o envio de um pedido por parte do cliente e a receção da respetiva resposta completa proveniente do servidor, habitualmente expresso em milissegundos (ms).},
+	sort={latencia}
+}
+
+\newglossaryentry{menor_privilegio}{
+	name={princípio do menor privilégio},
+	description={princípio de segurança informática segundo o qual cada utilizador, processo ou conta de serviço deve dispor exclusivamente das permissões mínimas indispensáveis para executar as suas funções.},
+	sort={principio do menor privilegio}
+}
+
+\newglossaryentry{orm_term}{
+	name={\textit{Object-Relational Mapping}},
+	description={técnica de programação que estabelece o mapeamento automático entre objetos de uma linguagem orientada a objetos (como classes Java) e tabelas de uma base de dados relacional.},
+	sort={Object-Relational Mapping}
+}
+
+\newglossaryentry{pbkdf2_term}{
+	name={\textit{PBKDF2}},
+	description={função de derivação de chaves baseada em palavras-passe (\textit{Password-Based Key Derivation Function 2}), especificada na RFC~8018, que aplica iterativamente uma função pseudoaleatória como HMAC-SHA256 com um sal criptográfico.},
+	sort={PBKDF2}
+}
+
+\newglossaryentry{percentil_latencia}{
+	name={percentil de latência},
+	description={medida estatística ($p_{50}$, $p_{90}$, $p_{95}$ ou $p_{99}$) que indica o limiar temporal abaixo do qual se situa uma determinada percentagem dos pedidos observados num ensaio de desempenho.},
+	sort={percentil de latencia}
+}
+
+\newglossaryentry{pool_ligacoes}{
+	name={\textit{pool} de ligações},
+	description={conjunto gerido de ligações reutilizáveis à base de dados mantidas em memória pelo servidor aplicacional (por exemplo, \textit{HikariCP}), reduzindo a sobrecarga de abertura e encerramento de ligações TCP por pedido.},
+	sort={pool de ligacoes}
+}
+
+\newglossaryentry{rbac_term}{
+	name={controlo de acesso baseado em papéis},
+	description={modelo de autorização no qual as permissões sobre recursos e operações são atribuídas a papéis funcionais (como \texttt{ADMIN} e \texttt{UTILIZADOR}) em vez de diretamente a utilizadores individuais.},
+	sort={controlo de acesso baseado em papeis}
+}
+
+\newglossaryentry{sal_criptografico}{
+	name={sal criptográfico},
+	description={sequência aleatória de bytes gerada de forma única para cada palavra-passe antes do cálculo do seu \textit{hash}, garantindo que palavras-passe idênticas produzem resumos distintos e mitigando ataques por tabelas pré-calculadas.},
+	sort={sal criptografico}
+}
+
+\newglossaryentry{stateless}{
+	name={\textit{stateless}},
+	description={característica arquitetural na qual o servidor não retém estado de sessão do cliente em memória entre pedidos consecutivos, contendo cada pedido toda a informação necessária para a sua autenticação e processamento.},
+	sort={stateless}
+}
+
+\newglossaryentry{sus_term}{
+	name={\textit{System Usability Scale}},
+	description={questionário padronizado de dez afirmações em escala de Likert de cinco pontos, proposto por John Brooke, utilizado para quantificar a usabilidade percebida de um sistema numa pontuação de 0 a 100.},
+	sort={System Usability Scale}
+}
+
+\newglossaryentry{throughput}{
+	name={\textit{throughput}},
+	description={débito ou capacidade de processamento de um sistema servidor, medido pelo número de pedidos HTTP processados com sucesso por unidade de tempo (tipicamente pedidos por segundo, req/s).},
+	sort={throughput}
+}
+
+\newglossaryentry{tunel_reverso}{
+	name={túnel reverso},
+	description={ligação cifrada iniciada a partir de um servidor local atrás de NAT ou \textit{firewall} para um ponto de presença público (como o serviço \textit{ngrok}), permitindo encaminhar tráfego HTTPS externo para uma porta local.},
+	sort={tunel reverso}
+}
+
+\newglossaryentry{usabilidade}{
+	name={usabilidade},
+	description={grau em que um sistema interativo pode ser utilizado por utilizadores específicos para atingir objetivos definidos com eficácia, eficiência e satisfação num determinado contexto de utilização.},
+	sort={usabilidade}
+}
+
+\newglossaryentry{vu_term}{
+	name={utilizador virtual},
+	description={entidade simulada por uma ferramenta de testes de carga (como o \textit{Postman Collection Runner}) que executa sequências concorrentes de pedidos HTTP para avaliar o comportamento do servidor sob carga.},
+	sort={utilizador virtual}
 }

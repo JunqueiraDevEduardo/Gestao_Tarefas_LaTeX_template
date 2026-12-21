@@ -1,5 +1,221 @@
-% Chapter 2
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Capítulo 2 — Problema
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\chapter{Como Usar o \textit{Template} \LaTeX{} para Dissertações do MEEC}	%The main chapter title
+\chapter{Problema}
+\label{chap:problema}
 
-\label{Chapter2}	%For referencing the chapter elsewhere, use \ref{Chapter2} 
+Este capítulo formaliza o problema de engenharia abordado e especifica os requisitos funcionais e técnicos do sistema distribuído de Gestão de Tarefas. A Secção~\ref{sec:definicao_problema} identifica as fragilidades herdadas do protótipo inicial, a Secção~\ref{sec:requisitos} detalha os atores, casos de uso, matriz de autorização e requisitos técnicos de desempenho e segurança, e a Secção~\ref{sec:sumario_cap2} apresenta o sumário.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Definição}
+\label{sec:definicao_problema}
+
+A gestão colaborativa e multiutilizador de tarefas num ambiente distribuído exige uma fronteira de serviço centralizada que assegure isolamento rigoroso entre dados de utilizadores distintos, interoperabilidade com clientes heterogéneos e tempos de resposta previsíveis sob crescimento do volume de dados e da concorrência.
+
+A análise técnica do protótipo do Trabalho N.\textordmasculine~1~\cite{Junqueira2026T1} evidenciou cinco lacunas estruturais a superar:
+\begin{enumerate}
+	\item \textbf{Domínio de dados reduzido:} o esquema inicial limitava-se a duas tabelas (\texttt{utilizadores} e \texttt{tarefas}), sem descrição, categorias temáticas, níveis de prioridade, prazos (\textit{deadlines}) nem metadados completos de perfil.
+	\item \textbf{Acoplamento a sessões \textit{stateful}:} a autenticação baseada em \textit{cookie} (\texttt{JSESSIONID}) violava o princípio \gls{stateless} do \gls{rest}~\cite{Fielding2000} e impedia o registo e a revogação auditável de \textit{tokens} em base de dados.
+	\item \textbf{Manutenibilidade frágil nos \textit{Servlets} manuais:} a concatenação manual de \gls{json} (\texttt{Json.java}), a leitura artesanal de pedidos \texttt{PUT} (\texttt{Forms.java}) e o \gls{jdbc} sem \gls{pool_ligacoes} tornavam dispendiosa a expansão para cinco entidades.
+	\item \textbf{Requisitos acrescidos de segurança de API:} a exposição remota exige mitigar vulnerabilidades do \gls{owasp} API Security Top~10~\cite{OWASP_API2023} (\textit{Broken Object Level Authorization}, \textit{Broken Authentication} e \textit{Broken Function Level Authorization}) e migrar palavras-passe para \gls{bcrypt} sem quebrar as contas \gls{pbkdf2} existentes.
+	\item \textbf{Ausência de avaliação quantitativa:} faltavam medições de \gls{latencia} por caso de uso e volume de dados, ensaios sob carga (1--100 \glspl{vu}) e avaliação estruturada de \gls{usabilidade}.
+\end{enumerate}
+
+O problema consiste, assim, em conceber e implementar uma \gls{api_rest} \textit{Spring Boot} em três camadas que normalize o domínio em cinco entidades, imponha autenticação \gls{jwt} com revogação persistida e \gls{rbac}, mantenha os clientes \textit{JavaFX} e \textit{Web} desacoplados e viabilize validação funcional, de desempenho e de usabilidade.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Requisitos}
+\label{sec:requisitos}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Funcionais}
+\label{subsec:requisitos_funcionais}
+
+\subsubsection{Atores e Diagrama de Casos de Uso}
+
+O sistema contempla três perfis de interação, distinguindo dois papéis autenticados persistidos em \texttt{utilizadores.papel}:
+\begin{itemize}
+	\item \textbf{Visitante (Não Autenticado):} pode verificar o estado da \gls{api}, registar nova conta, autenticar-se e consultar as tabelas públicas de categorias e prioridades.
+	\item \textbf{Utilizador Comum (\texttt{UTILIZADOR}):} consulta o próprio perfil, termina sessão (revogando o \gls{jwt}) e cria, consulta ou atualiza exclusivamente as suas próprias tarefas; não pode eliminar tarefas nem gerir utilizadores ou categorias.
+	\item \textbf{Administrador (\texttt{ADMIN}):} herda as operações do utilizador comum com âmbito global sobre todas as tarefas (incluindo eliminação), gere categorias administrativas e administra contas de utilizadores.
+\end{itemize}
+
+A Figura~\ref{fig:casos_uso} ilustra os atores e a fronteira dos casos de uso do sistema, utilizando uma relação de generalização UML limpa entre \texttt{ADMIN} e \texttt{UTILIZADOR}.
+
+\begin{figure}[!htbp]
+	\centering
+	\resizebox{0.96\textwidth}{!}{%
+	\begin{tikzpicture}[
+		actor/.style={draw=isepblue, fill=iseplight, rounded corners=4pt, minimum width=2.6cm, minimum height=0.85cm, align=center, font=\bfseries\footnotesize, text=isepblue},
+		uc/.style={ellipse, draw=isepaccent, fill=white, minimum width=3.9cm, minimum height=0.68cm, align=center, font=\scriptsize, inner sep=2pt},
+		system/.style={draw=isepblue, thick, rounded corners=6pt, fill=gray!5, inner sep=9pt},
+		link/.style={-{Stealth[length=2mm]}, draw=isepblue!80, semithick},
+		gen/.style={-{Triangle[open, length=3mm, width=2.4mm]}, draw=isepblue, thick}
+	]
+		% Column 1 (Public & Authenticated common)
+		\node[uc] (uc1) at (0, 5.2) {UC01: Verificar saúde da API};
+		\node[uc] (uc2) at (0, 4.2) {UC02: Registar utilizador};
+		\node[uc] (uc3) at (0, 3.2) {UC03: Autenticar (Login JWT)};
+		\node[uc] (uc4) at (0, 2.2) {UC04: Consultar categorias/prioridades};
+
+		\node[uc] (uc5) at (0, 0.9) {UC05: Consultar perfil (/me)};
+		\node[uc] (uc6) at (0, -0.1) {UC06: Terminar sessão (Logout)};
+		\node[uc] (uc7) at (0, -1.1) {UC07: Consultar tarefas};
+		\node[uc] (uc8) at (0, -2.1) {UC08: Criar tarefa};
+		\node[uc] (uc9) at (0, -3.1) {UC09: Atualizar tarefa};
+
+		% Column 2 (Admin exclusive)
+		\node[uc] (uc10) at (5.0, 0.4) {UC10: Eliminar tarefa};
+		\node[uc] (uc11) at (5.0, -0.7) {UC11: Criar categoria};
+		\node[uc] (uc12) at (5.0, -1.8) {UC12: Listar utilizadores};
+		\node[uc] (uc13) at (5.0, -2.9) {UC13: Criar/Eliminar utilizador};
+
+		% System boundary
+		\begin{scope}[on background layer]
+			\node[system, fit=(uc1)(uc9)(uc10)(uc13), label={[font=\bfseries\small, text=isepblue]above:Sistema de Gestão de Tarefas (API REST)}] (sys) {};
+		\end{scope}
+
+		% Actors
+		\node[actor] (vis) at (-4.9, 3.7) {Visitante\\(Não Autenticado)};
+		\node[actor] (usr) at (-4.9, -1.1) {Utilizador\\(\texttt{UTILIZADOR})};
+		\node[actor] (adm) at (9.9, -1.2) {Administrador\\(\texttt{ADMIN})};
+
+		% Links
+		\draw[link] (vis.east) -- (uc1.west);
+		\draw[link] (vis.east) -- (uc2.west);
+		\draw[link] (vis.east) -- (uc3.west);
+		\draw[link] (vis.east) -- (uc4.west);
+
+		\draw[link] (usr.east) -- (uc5.west);
+		\draw[link] (usr.east) -- (uc6.west);
+		\draw[link] (usr.east) -- (uc7.west);
+		\draw[link] (usr.east) -- (uc8.west);
+		\draw[link] (usr.east) -- (uc9.west);
+
+		\draw[link] (adm.west) -- (uc10.east);
+		\draw[link] (adm.west) -- (uc11.east);
+		\draw[link] (adm.west) -- (uc12.east);
+		\draw[link] (adm.west) -- (uc13.east);
+
+		% Clean UML generalization routed below the system box
+		\draw[gen] (adm.south) -- ++(0,-2.6) -| node[pos=0.25, below, font=\tiny\itshape, text=isepblue]{generalização: herda UC05--UC09 com âmbito global} (usr.south);
+	\end{tikzpicture}%
+	}
+	\caption{Diagrama de casos de uso do sistema distribuído de Gestão de Tarefas.}
+	\label{fig:casos_uso}
+\end{figure}
+
+\subsubsection{Catálogo de Casos de Uso, Fluxos Críticos e Matriz RBAC}
+
+A Tabela~\ref{tab:casos_uso} mapeia cada caso de uso para o método \gls{http}, \gls{endpoint} e regra de negócio correspondente.
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Catálogo de casos de uso e correspondência com os \glspl{endpoint} da API REST.}
+	\label{tab:casos_uso}
+	\scriptsize
+	\setlength{\tabcolsep}{3pt}
+	\begin{tabularx}{\textwidth}{C{0.75cm} L{2.1cm} C{1.35cm} C{0.95cm} L{2.55cm} Y}
+		\toprule
+		\tabhead{ID} & \tabhead{Caso de Uso} & \tabhead{Ator} & \tabhead{Mét.} & \tabhead{\textit{Endpoint}} & \tabhead{Âmbito e Regra de Negócio} \\
+		\midrule
+		UC01 & Saúde da \gls{api} & Público & \texttt{GET} & \texttt{/api/health} & Devolve estado operacional (\texttt{200 OK}). \\
+		\rowcolor{rowshade}
+		UC02 & Registar conta & Público & \texttt{POST} & \texttt{/api/auth/register} & Valida unicidade, gera \gls{bcrypt} 12 e cria \texttt{UTILIZADOR}. \\
+		UC03 & Autenticar-se & Público & \texttt{POST} & \texttt{/api/auth/login} & Valida \gls{bcrypt}/\gls{pbkdf2}, emite \gls{jwt} e regista na BD. \\
+		\rowcolor{rowshade}
+		UC04a & Listar categorias & Público & \texttt{GET} & \texttt{/api/categorias} & Devolve categorias disponíveis (ex.: Trabalho, Pessoal). \\
+		UC04b & Listar prioridades & Público & \texttt{GET} & \texttt{/api/prioridades} & Devolve prioridades ordenadas por \texttt{nivel} (1, 2, 3). \\
+		\rowcolor{rowshade}
+		UC05 & Consultar perfil & Autentic. & \texttt{GET} & \texttt{/api/auth/me} & Devolve metadados do utilizador sem \texttt{password\_hash}. \\
+		UC06 & Terminar sessão & Autentic. & \texttt{POST} & \texttt{/api/auth/logout} & Marca \texttt{usado = true} em \texttt{tokens\_autenticacao}. \\
+		\rowcolor{rowshade}
+		UC07 & Consultar tarefas & Autentic. & \texttt{GET} & \texttt{/api/tarefas} & \texttt{ADMIN}: todas; \texttt{UTILIZADOR}: apenas próprias. \\
+		UC08 & Criar tarefa & Autentic. & \texttt{POST} & \texttt{/api/tarefas} & Cria tarefa com descrição, categoria, prioridade e prazo. \\
+		\rowcolor{rowshade}
+		UC09 & Atualizar tarefa & Autentic. & \texttt{PUT} & \texttt{/api/tarefas/\{id\}} & \texttt{ADMIN}: qualquer; \texttt{UTILIZADOR}: apenas própria. \\
+		UC10 & Eliminar tarefa & \texttt{ADMIN} & \texttt{DELETE} & \texttt{/api/tarefas/\{id\}} & Remove tarefa; utilizador comum recebe \texttt{403}. \\
+		\rowcolor{rowshade}
+		UC11 & Criar categoria & \texttt{ADMIN} & \texttt{POST} & \texttt{/api/categorias} & Insere nova categoria temática em \texttt{categorias}. \\
+		UC12 & Listar utilizadores & \texttt{ADMIN} & \texttt{GET} & \texttt{/api/utilizadores} & Devolve contas registadas sem expor \textit{hashes}. \\
+		\rowcolor{rowshade}
+		UC13a & Criar utilizador & \texttt{ADMIN} & \texttt{POST} & \texttt{/api/utilizadores} & Cria conta \texttt{UTILIZADOR} ou \texttt{ADMIN} com \gls{bcrypt}. \\
+		UC13b & Eliminar utilizador & \texttt{ADMIN} & \texttt{DELETE} & \texttt{/api/utilizadores/\{id\}} & Remove conta (\texttt{ON DELETE CASCADE} em tarefas/\textit{tokens}). \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+Os fluxos críticos obedecem a quatro invariantes de negócio: (i) no registo e \textit{login} (\texttt{UC02}--\texttt{UC03}), credenciais duplicadas devolvem \texttt{409 Conflict}, campos inválidos devolvem \texttt{400 Bad Request}, falhas de autenticação devolvem \texttt{401 Unauthorized} genérico e \textit{hashes} \gls{pbkdf2} legados são atualizados transparentemente para \gls{bcrypt} no primeiro \textit{login}; (ii) no \textit{logout} (\texttt{UC06}), o registo do \textit{token} é marcado com \texttt{usado = true}, bloqueando reutilizações futuras com \texttt{401}; (iii) nas operações sobre tarefas (\texttt{UC07}--\texttt{UC10}), o servidor filtra e verifica a posse pelo identificador extraído do \gls{jwt}, evitando ataques \textit{IDOR}; e (iv) a gestão de contas (\texttt{UC12}--\texttt{UC13}) bloqueia autoeliminação do administrador ativo e nunca expõe \texttt{password\_hash}. A Tabela~\ref{tab:matriz_rbac} resume a matriz de \gls{rbac}.
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Matriz de autorização (\gls{rbac}) por recurso e perfil de ator.}
+	\label{tab:matriz_rbac}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\begin{tabularx}{\textwidth}{L{5.0cm} C{2.3cm} C{2.6cm} C{2.6cm}}
+		\toprule
+		\tabhead{Operação / Recurso} & \tabhead{Visitante} & \tabhead{\texttt{UTILIZADOR}} & \tabhead{\texttt{ADMIN}} \\
+		\midrule
+		\texttt{GET /api/health}, \texttt{/categorias}, \texttt{/prioridades} & Permitido & Permitido & Permitido \\
+		\rowcolor{rowshade}
+		\texttt{POST /api/auth/register}, \texttt{/api/auth/login} & Permitido & Permitido & Permitido \\
+		\texttt{GET /api/auth/me}, \texttt{POST /api/auth/logout} & Negado (401) & Permitido & Permitido \\
+		\rowcolor{rowshade}
+		\texttt{GET /api/tarefas}, \texttt{POST /api/tarefas} & Negado (401) & Próprias & Todas / Próprias \\
+		\texttt{PUT /api/tarefas/\{id\}} & Negado (401) & Próprias (403/404) & Qualquer \\
+		\rowcolor{rowshade}
+		\texttt{DELETE /api/tarefas/\{id\}}, \texttt{POST /api/categorias} & Negado (401) & Negado (403) & Permitido \\
+		\texttt{GET/POST/DELETE /api/utilizadores} & Negado (401) & Negado (403) & Permitido \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Técnicos}
+\label{subsec:requisitos_tecnicos}
+
+Os requisitos não funcionais impõem metas objetivas de desempenho, carga, segurança, persistência, interoperabilidade e usabilidade:
+\begin{itemize}
+	\item \textbf{Latência, carga e volume de dados (RT01--RT03):} limiar funcional $< \SI{2000}{\milli\second}$ via \textit{ngrok} (codificado em \texttt{Testes\_ngrok.postman\_collection.json}) e alvo de referência $< \SI{200}{\milli\second}$ em \texttt{localhost} para operações sem \gls{bcrypt}; suporte a perfis fixos de 1, 5, 10, 50 e 100 \glspl{vu} durante \SI{15}{\second} sem erros \texttt{5xx} nos patamares nominais; e medição da latência média, \glspl{percentil_latencia} ($p_{50}$, $p_{95}$, $p_{99}$) e \gls{throughput} face a volumes crescentes ($10^2$ a $10^4$ tarefas), com análise específica do impacto da carga no caso de uso mais lento.
+	\item \textbf{Segurança e proteção de dados (RT04--RT06):} sessão \gls{stateless} (\texttt{SessionCreationPolicy.STATELESS}) com validação de assinatura HS256, expiração (\SI{3600000}{\milli\second} = \SI{1}{\hour}) e revogação em \texttt{tokens\_autenticacao}; cifragem \gls{bcrypt} (fator de custo~12)~\cite{Provos1999,OWASP_Password} com verificação em tempo constante (\texttt{MessageDigest.isEqual}) e migração transparente de \gls{pbkdf2} (120\,000 iterações)~\cite{RFC8018}; conta \textit{MySQL} dedicada (\gls{menor_privilegio}), consultas parametrizadas anti-injeção \gls{sql}, prevenção de \gls{xss} (\texttt{textContent}) e externalização de segredos antes da entrega.
+	\item \textbf{Persistência, portabilidade e usabilidade (RT07--RT10):} transações \gls{acid} em \textit{MySQL} \texttt{utf8mb4} com \gls{integridade_referencial} (\texttt{CASCADE}/\texttt{SET NULL}) e \texttt{ddl-auto=none}; comunicação exclusiva por \gls{http}/\gls{json} com \gls{cors_term}; empacotamento \gls{war} executável em \textit{Tomcat~11} embutido ou externo; e clientes com chamadas assíncronas não bloqueantes (\texttt{Platform.runLater} em \textit{JavaFX}, \texttt{fetch()} em \textit{Web}) avaliados segundo a norma ISO~9241-11 e a escala \gls{sus}~\cite{ISO9241_11,Brooke1996}.
+\end{itemize}
+
+A Tabela~\ref{tab:requisitos_tecnicos} sintetiza os requisitos técnicos e os respetivos métodos de verificação.
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Resumo dos requisitos técnicos e critérios de verificação.}
+	\label{tab:requisitos_tecnicos}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\begin{tabularx}{\textwidth}{C{0.85cm} L{2.4cm} Y L{3.1cm}}
+		\toprule
+		\tabhead{ID} & \tabhead{Categoria} & \tabhead{Requisito Técnico} & \tabhead{Verificação} \\
+		\midrule
+		RT01 & Latência & $< \SI{2000}{\milli\second}$ via \textit{ngrok}; alvo $< \SI{200}{\milli\second}$ em \texttt{localhost} (sem \gls{bcrypt}) & Asserções \textit{Postman} \\
+		\rowcolor{rowshade}
+		RT02 & Carga & 1, 5, 10, 50 e 100 \glspl{vu} em perfil fixo (\SI{15}{\second}), \SI{0}{\percent} erros \texttt{5xx} nominais & \textit{Postman Performance} \\
+		RT03 & Volume & Latência por caso de uso para $10^2$--$10^4$ tarefas e foco no mais lento & Povoamento \gls{sql} + ensaios \\
+		\rowcolor{rowshade}
+		RT04 & Segurança \gls{jwt} & HS256 \gls{stateless}, validade \SI{1}{\hour} e revogação em \texttt{tokens\_autenticacao} & Testes \texttt{TF15}--\texttt{TF16} \\
+		RT05 & Credenciais & \gls{bcrypt} (custo 12) + verificação/migração de \gls{pbkdf2} (120\,000 it.) & Inspeção e teste \texttt{TF04} \\
+		\rowcolor{rowshade}
+		RT06 & Privilégio & Conta \textit{MySQL} dedicada, \gls{sql} parametrizado, anti-\gls{xss} e segredos externos & \texttt{SHOW GRANTS} e revisão \\
+		RT07 & Persistência & \textit{MySQL} \texttt{utf8mb4}, 5 tabelas \gls{acid}, \glspl{fk} e \texttt{ddl-auto=none} & \texttt{gestao\_tarefas.sql} \\
+		\rowcolor{rowshade}
+		RT08 & Interop. & Exclusivamente \gls{http}/\gls{json} (UTF-8) com \gls{cors} configurado & \textit{JavaFX}, \textit{Web} e \textit{Postman} \\
+		RT09 & Implantação & \textit{Tomcat~11} embutido e pacote \gls{war} para \textit{Tomcat~11} externo & \texttt{./mvnw clean package} \\
+		\rowcolor{rowshade}
+		RT10 & Usabilidade & Chamadas assíncronas não bloqueantes e avaliação \gls{sus} ($n \ge 5$) & Guião \texttt{TU1}--\texttt{TU6} + \gls{sus} \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Sumário}
+\label{sec:sumario_cap2}
+
+Este capítulo formalizou o problema de evolução do sistema de Gestão de Tarefas, caracterizando os três perfis de ator, o diagrama e o catálogo de casos de uso mapeados para a \gls{api_rest}, a matriz \gls{rbac} e os dez requisitos técnicos que orientam a conceção, a implementação e os ensaios dos capítulos seguintes.

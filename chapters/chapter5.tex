@@ -1,0 +1,42 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Capítulo 5 — Conclusão
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Conclusão}
+\label{chap:conclusao}
+
+Este capítulo sintetiza os resultados alcançados no Trabalho N.\textordmasculine~2 de \gls{rinte} (Secção~\ref{sec:sumario_resultados}), analisa criticamente as limitações identificadas (Secção~\ref{sec:limitacoes}) e propõe linhas de desenvolvimento futuro (Secção~\ref{sec:desenvolvimento_futuro}).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Sumário dos Resultados}
+\label{sec:sumario_resultados}
+
+O trabalho conduziu a evolução do sistema distribuído de Gestão de Tarefas desde o protótipo inicial em \textit{Jakarta Servlets} e duas tabelas para uma \gls{arquitetura_tres_camadas} moderna centrada em \textit{Spring Boot~4.2.0}. Em coerência com o estado efetivo do repositório, confirmam-se os seguintes resultados:
+\begin{itemize}
+	\item \textbf{Base de dados normalizada e segura:} consolidação de cinco tabelas (\texttt{utilizadores}, \texttt{categorias}, \texttt{prioridades}, \texttt{tarefas} e \texttt{tokens\_autenticacao}) em \texttt{gestao\_tarefas.sql}, com \gls{integridade_referencial}, resolução do Erro~3734, \gls{tls}/\gls{rsa} funcional no \textit{MySQL~26.10} e conta dedicada segundo o \gls{menor_privilegio}.
+	\item \textbf{Núcleo \textit{back-end} \textit{Spring Boot~4.2.0}:} configuração Maven/\gls{war} compatível com \textit{Apache Tomcat~11}, arranque validado (~1,5~s), 5 entidades \gls{jpa} (\texttt{.model}), 5 repositórios (\texttt{.repository}), propriedades de segurança e \texttt{PasswordSecurityService} (\gls{bcrypt} custo~12 com verificação em tempo constante e migração transparente de \gls{pbkdf2} legado).
+	\item \textbf{Exposição pública e protocolo de validação:} túnel \gls{https} \textit{ngrok} operacional (v3.39.13, latência base \SI{45}{\milli\second}, resposta preliminar \texttt{200 OK} em \SI{580}{\milli\second}--\SI{1550}{\milli\second}), coleção \textit{Postman} versionada e protocolos completos de conclusão, desempenho ($V_1$--$V_3$ e 1--100 \glspl{vu}) e usabilidade (\gls{sus}).
+\end{itemize}
+
+\begin{espacoautor}[Resumo Executivo dos Resultados Empíricos Finais]
+Após a conclusão das Semanas~8 e~9, registar neste bloco: taxa de aprovação em \texttt{TF01}--\texttt{TF16}, geração do \texttt{.war} e de \texttt{T2\_1251561.zip}, caso de uso de maior latência ($\bar{L}$, $p_{95}$ e $\lambda$ de 1 a 100 \glspl{vu} em \texttt{localhost}/\textit{ngrok}) e pontuações \gls{sus} obtidas.
+\end{espacoautor}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Limitações}
+\label{sec:limitacoes}
+
+Identificam-se cinco limitações objetivas do estado atual:
+\begin{enumerate}
+	\item \textbf{Módulos em conclusão:} os controladores \gls{rest}, \glspl{dto}, filtro/serviço \gls{jwt}, dois ajustes em \texttt{SecurityProperties.java} e a adaptação \textit{Bearer} \gls{jwt} de \textit{JavaFX}/\textit{Web} integram o fecho das Semanas~8--9.
+	\item \textbf{Exposição local temporária:} o plano gratuito do \textit{ngrok} exige o equipamento local ativo, acrescenta sobrecarga de rede e requer \path{ngrok-skip-browser-warning: true}, sem disponibilidade 24/7.
+	\item \textbf{Ausência de paginação:} em \texttt{GET /api/tarefas}, volumes elevados ($V_3 = 10\,000$) penalizam memória, serialização \gls{json} e largura de banda.
+	\item \textbf{Ciclo de vida de \textit{tokens} e segredos:} faltam \textit{refresh tokens}, purga automática de registos expirados em \texttt{tokens\_autenticacao} e externalização final de segredos em \texttt{application.properties}.
+	\item \textbf{Cobertura inicial de testes:} \texttt{tarefas-api} contém apenas \texttt{TarefasApiApplicationTests.java}, apoiando-se a regressão sobretudo na coleção \textit{Postman}.
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Desenvolvimento Futuro}
+\label{sec:desenvolvimento_futuro}
+
+Como continuidade futura, propõem-se: (i) implantação 24/7 via \textit{Docker} ou \gls{war} no \textit{Tomcat~11} do \gls{dee}/\textit{cloud} com \gls{https} nativo; (ii) paginação e filtragem (\texttt{Pageable}) com índices compostos em \texttt{(utilizador\_id, concluida)} e \texttt{(utilizador\_id, deadline)}; (iii) pares \textit{access}/\textit{refresh token}, limpeza agendada (\texttt{@Scheduled}) de \textit{tokens} expirados e \textit{rate limiting} em \texttt{/api/auth/*}; (iv) \textit{OpenAPI~3}/\textit{Swagger UI} e observabilidade (\textit{Actuator}/\textit{Prometheus}); (v) CI/CD (\textit{GitHub Actions} + \textit{Testcontainers}); e (vi) histórico de auditoria e notificações de \textit{deadlines}.
