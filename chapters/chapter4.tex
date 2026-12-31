@@ -1,0 +1,235 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Capítulo 4 — Testes e Avaliação
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Testes e Avaliação}
+\label{chap:testes}
+
+Este capítulo documenta a avaliação experimental do sistema distribuído segundo o plano definido na \gls{uc} de \gls{rinte} (aula de 16/12/2026), organizado em quatro vertentes: validação funcional e de segurança (Secção~\ref{sec:testes_funcionais}), testes de desempenho sequencial, carga concorrente e telemetria na nuvem (Secção~\ref{sec:testes_desempenho}), estudo público de usabilidade \gls{sus} com 10 participantes (Secção~\ref{sec:testes_usabilidade}) e discussão crítica dos resultados (Secção~\ref{sec:discussao}). Os resultados experimentais funcionais, de desempenho e de carga (1 a 1\,000 \glspl{vu}) encontram-se concluídos; apenas o apuramento final do questionário \gls{sus} permanece assinalado com \apreencher{} até ao encerramento da recolha das 10 respostas.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Funcionais}
+\label{sec:testes_funcionais}
+
+Em continuidade com os oito cenários funcionais do Trabalho N.\textordmasculine~1~\cite{Junqueira2026T1}, a Tabela~\ref{tab:testes_funcionais} consolida os dezasseis cenários (\texttt{TF01}--\texttt{TF16}) validados sobre a \gls{api_rest} \textit{Spring Boot~4.2.0} em produção (\textit{Railway}), que abrangem o ciclo \gls{crud} sem eliminação física, validação de entrada, migração \gls{pbkdf2}$\rightarrow$\gls{bcrypt}, rastreabilidade do criador, ativação ou desativação lógica de contas, \gls{rbac} e revogação \gls{jwt}.
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Casos de teste funcionais e de segurança validados na API REST \texttt{tarefas-api} (14 \glspl{endpoint}).}
+	\label{tab:testes_funcionais}
+	\scriptsize
+	\setlength{\tabcolsep}{3pt}
+	\begin{tabularx}{\textwidth}{C{0.75cm} C{1.35cm} L{2.85cm} Y C{1.35cm} C{1.3cm}}
+		\toprule
+		\tabhead{ID} & \tabhead{Ator} & \tabhead{\textit{Endpoint}} & \tabhead{Cenário e Critério de Aceitação} & \tabhead{\gls{http}} & \tabhead{Estado} \\
+		\midrule
+		TF01 & Público & \texttt{GET /api/health} & Verificar disponibilidade 24/7 sem cabeçalho \texttt{Authorization}. & \texttt{200} & Validado \\
+		\rowcolor{rowshade}
+		TF02 & Público & \texttt{POST /api/auth/register} & Registar conta válida; confirmar \textit{hash} \texttt{\$2a\$12\$} e emissão de \gls{jwt}. & \texttt{201} & Validado \\
+		TF03 & Público & \texttt{POST /api/auth/register} & Registar \texttt{username}/\texttt{email} duplicado; confirmar conflito. & \texttt{409} & Validado \\
+		\rowcolor{rowshade}
+		TF04 & Público & \texttt{POST /api/auth/login} & Autenticar conta \gls{pbkdf2} legada; confirmar \gls{jwt} HS384 e migração \gls{bcrypt}. & \texttt{200} & Validado \\
+		TF05 & Público & \texttt{POST /api/auth/login} & Submeter palavra-passe incorreta ou conta \texttt{INATIVO}; erro genérico. & \texttt{401} & Validado \\
+		\rowcolor{rowshade}
+		TF06 & Público & \texttt{GET /categorias}, \texttt{/prioridades} & Listar metadados; prioridades ordenadas por \texttt{nivel} (1--3). & \texttt{200} & Validado \\
+		TF07 & \texttt{UTIL.} & \texttt{GET /api/auth/me} & Consultar perfil com \gls{jwt}; confirmar ausência de \texttt{passwordHash}. & \texttt{200} & Validado \\
+		\rowcolor{rowshade}
+		TF08 & \texttt{UTIL.} & \texttt{POST /api/tarefas} & Criar tarefa com descrição, categoria, prioridade e \textit{deadline}. & \texttt{201} & Validado \\
+		TF09 & \texttt{UTIL.} & \texttt{POST /api/tarefas} & Enviar título vazio ou $>100$ car.; validar resposta \textit{Bean Validation}. & \texttt{400} & Validado \\
+		\rowcolor{rowshade}
+		TF10 & \texttt{UTIL.} & \texttt{GET /api/tarefas} & Listar tarefas próprias sem fugas de tarefas de outros utilizadores. & \texttt{200} & Validado \\
+		TF11 & \texttt{UTIL.} & \texttt{PUT /api/tarefas/\{id\}} & Editar própria (\texttt{200}) e tentar editar tarefa alheia (\texttt{404}). & \texttt{200}/\texttt{404} & Validado \\
+		\rowcolor{rowshade}
+		TF12 & \texttt{UTIL.} & \texttt{POST /api/categorias} & Tentar criar categoria com papel \texttt{UTILIZADOR}; bloqueio \gls{rbac}. & \texttt{403} & Validado \\
+		TF13 & \texttt{ADMIN} & \texttt{GET /api/tarefas} & Listar todas as tarefas com campo \texttt{criador} (\texttt{@username}) e sem \texttt{DELETE}. & \texttt{200} & Validado \\
+		\rowcolor{rowshade}
+		TF14 & \texttt{ADMIN} & \texttt{PUT /utilizadores/\{id\}/estado} & Alternar conta \texttt{ATIVO} $\leftrightarrow$ \texttt{INATIVO}; bloquear autodesativação (\texttt{400}). & \texttt{200}/\texttt{400} & Validado \\
+		TF15 & Autentic. & \texttt{POST /api/auth/logout} & Terminar sessão; confirmar \texttt{usado = true} em \texttt{tokens\_autenticacao}. & \texttt{200} & Validado \\
+		\rowcolor{rowshade}
+		TF16 & Revogado & \texttt{GET /api/tarefas} & Reutilizar o \gls{jwt} após \texttt{TF15}; rejeição imediata UTF-8 JSON. & \texttt{401} & Validado \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Desempenho e Carga}
+\label{sec:testes_desempenho}
+
+Em conformidade com o protocolo definido em aula (16/12/2026), a avaliação quantitativa de desempenho e carga decorreu a 31 de dezembro de 2026 sobre a instância pública em produção em \url{https://gestao-de-tarefas-rest-api-production.up.railway.app} — o que elimina o viés de rede local (\texttt{localhost}) — e abrange tanto a \textbf{aplicação servidora (\textit{back-end})} (\gls{api_rest} \textit{Spring Boot~4.2.0} e servidor de bases de dados \textit{MySQL}) como o \textbf{\textit{front-end}} (interface \textit{Web} estática em \texttt{GET /}), através do \textit{Postman Collection Runner} (\textit{Functional} e \textit{Performance Local Run})~\cite{PostmanPerfDocs} em correlação com a telemetria recolhida no painel \textit{Railway Observability}.
+
+\subsection{Métricas Formais e Observações Preliminares}
+
+Para cada ensaio avaliam-se a \gls{latencia} média $\mu$, o desvio-padrão amostral $\sigma$, o volume de resposta em \textit{bytes}, o débito $\lambda$ (\gls{throughput}), os \glspl{percentil_latencia} ($P_{50}$, $P_{95}$ e $P_{99}$) e a taxa de erro $E$:
+\begin{equation}
+	\mu = \frac{1}{N} \sum_{i=1}^{N} L_i \; [\si{\milli\second}],
+	\quad
+	\sigma = \sqrt{\frac{1}{N-1}\sum_{i=1}^{N}(L_i - \mu)^2} \; [\si{\milli\second}],
+	\quad
+	\lambda = \frac{N_{\text{ok}}}{T} \; [\text{req/s}],
+	\quad
+	E = \frac{N_{\text{err}}}{N_{\text{tot}}} \times \SI{100}{\percent}
+	\label{eq:metricas_desempenho}
+\end{equation}
+
+Nos ensaios preliminares da fase \textit{ngrok} (v3.39.13, Figura~\ref{fig:tunel_ngrok}), observou-se uma latência base do túnel de \SI{45}{\milli\second} e tempos de resposta entre \SI{580}{\milli\second} e \SI{1550}{\milli\second} em \texttt{GET /tarefas/}. A migração posterior para \textit{Docker} e \textit{Railway} removeu a camada de túnel local e viabilizou a execução contínua dos ensaios experimentais apresentados nas subsecções seguintes.
+
+\subsection{Teste 1 — Desempenho Sequencial e Estabilidade Funcional (\textit{Back-end} e \textit{Front-end})}
+
+Para aferir a estabilidade funcional e o desempenho sequencial sem concorrência, executaram-se baterias de 1, 10 e 100 iterações completas sobre a aplicação servidora (14 pedidos e 22 asserções por iteração, com criação e atualização de tarefas, verificação do campo \texttt{criador}, bloqueio de autodesativação e revogação \gls{jwt}) e de 1, 10, 100 e 1\,000 pedidos sequenciais sobre o \textit{front-end} (\texttt{GET /}). Os resultados constam na Tabela~\ref{tab:desempenho_10seq}.
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Teste 1 — Desempenho sequencial e validação funcional contínua (\textit{Postman Runner}, instância \textit{Railway}).}
+	\label{tab:desempenho_10seq}
+	\scriptsize
+	\setlength{\tabcolsep}{3.2pt}
+	\begin{tabularx}{\textwidth}{Y C{1.75cm} C{1.55cm} C{1.85cm} C{1.65cm} C{1.2cm}}
+		\toprule
+		\tabhead{Camada / Ensaio} & \tabhead{Iterações} & \tabhead{Duração} & \tabhead{Asserções OK} & \tabhead{Latência Média} & \tabhead{Erro (\%)} \\
+		\midrule
+		\textit{Back-end} (frio, 10:24) & 1 (14 req) & \SI{10,56}{\second} & 22 / 22 & \SI{702}{\milli\second} & \SI{0,00}{\percent} \\
+		\rowcolor{rowshade}
+		\textit{Back-end} (quente, 11:20) & 1 (14 req) & \SI{8,06}{\second} & 22 / 22 & \SI{474}{\milli\second} & \SI{0,00}{\percent} \\
+		\textit{Back-end} (10 seq., 10:24) & 10 (140 req) & \SI{59,96}{\second} & 220 / 220 & \SI{400}{\milli\second} & \SI{0,00}{\percent} \\
+		\rowcolor{rowshade}
+		\textit{Back-end} (100 seq. — E1) & 100 (1\,400 req) & 8\,min 58\,s & 2\,200 / 2\,200 & \SI{359}{\milli\second} & \SI{0,00}{\percent} \\
+		\textit{Back-end} (100 seq. — E2) & 100 (1\,400 req) & 10\,min 48\,s & 2\,200 / 2\,200 & \SI{433}{\milli\second} & \SI{0,00}{\percent} \\
+		\rowcolor{rowshade}
+		\textit{Back-end} (estabilidade) & $>450$ (cont.) & $>90$\,min & 9\,941 / 9\,941 & \SIrange{274}{490}{\milli\second} & \SI{0,00}{\percent} \\
+		\midrule
+		\textit{Front-end} (\texttt{GET /}, frio) & 1 & \SI{476}{\milli\second} & 1 / 1 (\texttt{200}) & \SI{370}{\milli\second} & \SI{0,00}{\percent} \\
+		\rowcolor{rowshade}
+		\textit{Front-end} (\texttt{GET /}, quente) & 1 & \SI{340}{\milli\second} & 1 / 1 (\texttt{200}) & \SI{234}{\milli\second} & \SI{0,00}{\percent} \\
+		\textit{Front-end} (\texttt{GET /}, 10 seq.) & 10 & \SI{2,87}{\second} & 10 / 10 (\texttt{200}) & \SI{261}{\milli\second} & \SI{0,00}{\percent} \\
+		\rowcolor{rowshade}
+		\textit{Front-end} (\texttt{GET /}, 100 seq.) & 100 & \SI{28,76}{\second} & 100 / 100 (\texttt{200}) & \SI{269}{\milli\second} & \SI{0,00}{\percent} \\
+		\textit{Front-end} (\texttt{GET /}, 1\,000 seq.) & 1\,000 & 4\,min 47\,s & 1\,000 / 1\,000 (\texttt{200}) & \SI{262}{\milli\second} & \SI{0,00}{\percent} \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+Os volumes típicos de resposta medidos no \textit{Postman} confirmam a compactação dos \glspl{dto} \gls{json}: \SI{539}{\byte} em \texttt{POST /api/auth/logout} (\SI{297}{\milli\second}), \SI{628}{\byte} na resposta \texttt{401} de \textit{token} revogado (\SI{244}{\milli\second}), \SI{678}{\byte} em erro de validação \texttt{400} (\SI{298}{\milli\second}), \SI{782}{\byte} em \texttt{PUT /api/tarefas/\{id\}} (\SI{302}{\milli\second}), \SI{1,25}{\kilo\byte} em \texttt{GET /api/utilizadores} (\SI{274}{\milli\second}) e \SI{381,37}{\kilo\byte} em \texttt{GET /api/tarefas} no perfil \texttt{ADMIN} após a acumulação de centenas de registos de teste (\SI{490}{\milli\second}). No \textit{front-end}, a latência permaneceu estável entre \SI{261}{\milli\second} e \SI{269}{\milli\second} ao longo de 1\,000 pedidos consecutivos, sem qualquer falha.
+
+\subsection{Teste 2 — Carga Concorrente (1, 10, 100 e 1\,000 Utilizadores Virtuais)}
+
+O comportamento sob concorrência foi avaliado no \textit{Postman Performance Runner} (perfil \textit{Fixed}, duração de \SI{1}{\minute} por patamar) nos quatro níveis estipulados (\texttt{1}, \texttt{10}, \texttt{100} e \texttt{1\,000} \glspl{vu} simultâneos). Na aplicação servidora utilizou-se uma coleção dedicada de consulta autenticada sem geração de registos duplicados nem revogação do \textit{token} partilhado (\texttt{GET /api/health}, \texttt{/categorias}, \texttt{/prioridades}, \texttt{/auth/me}, \texttt{/tarefas} e \texttt{/utilizadores}); no \textit{front-end} avaliou-se o carregamento contínuo da página \textit{Web} (\texttt{GET /}). A Tabela~\ref{tab:carga_1_1000} sintetiza os resultados obtidos.
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Teste 2 — Carga concorrente (1, 10, 100 e 1\,000 \glspl{vu} simultâneos durante \SI{1}{\minute}, perfil \textit{Fixed}).}
+	\label{tab:carga_1_1000}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\begin{tabular}{C{2.4cm} C{1.4cm} C{2.0cm} C{2.0cm} C{2.0cm} C{1.5cm}}
+		\toprule
+		\tabhead{Camada} & \tabhead{\glspl{vu} ($N$)} & \tabhead{Total Pedidos} & \tabhead{Latência Média} & \tabhead{$\lambda$ (req/s)} & \tabhead{Erro (\%)} \\
+		\midrule
+		\multirow{4}{*}{\shortstack{\textit{Back-end}\\(API REST)}} & 1 & 180 & \SI{320}{\milli\second} & 2,98 & \SI{0,00}{\percent} \\
+		& 10 & 1\,735 & \SI{335}{\milli\second} & 28,32 & \SI{0,00}{\percent} \\
+		& 100 & 5\,047 & \SI{1180}{\milli\second} & 82,44 & \SI{0,00}{\percent} \\
+		& 1\,000 & 6\,879 & \SI{8770}{\milli\second} & 112,28 & \SI{0,00}{\percent} \\
+		\midrule
+		\multirow{4}{*}{\shortstack{\textit{Front-end}\\(\texttt{GET /})}} & 1 & 203 & \SI{281}{\milli\second} & 3,37 & \SI{0,00}{\percent} \\
+		& 10 & 2\,206 & \SI{260}{\milli\second} & 36,49 & \SI{0,00}{\percent} \\
+		& 100 & 18\,487 & \SI{310}{\milli\second} & 301,42 & \SI{0,00}{\percent} \\
+		& 1\,000 & 26\,448 & \SI{2200}{\milli\second} & 432,00 & \SI{0,00}{\percent} \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+Adicionalmente, um ensaio preliminar de \textit{back-end} com 20 \glspl{vu} durante \SI{2}{\minute} com chamadas simultâneas a \texttt{POST /api/auth/login} (3\,256 pedidos; 26,84\,req/s; \SI{730}{\milli\second}) evidenciou um comportamento técnico relevante: autenticações simultâneas do mesmo utilizador dentro do mesmo segundo originaram colisão na restrição \texttt{UNIQUE(token)} de \texttt{tokens\_autenticacao} (pois \texttt{iat} tem resolução de \SI{1}{\second}), a par do custo computacional intencional de \gls{bcrypt}~\cite{Provos1999,OWASP_Password}. Este resultado confirmou a necessidade de isolar a emissão de \textit{tokens} dos testes de carga de leitura e justifica a inclusão futura do campo \texttt{jti} (UUID).
+
+\subsection{Telemetria da Infraestrutura na Nuvem (\textit{Railway Observability})}
+
+A Tabela~\ref{tab:telemetria_railway} correlaciona as medições do lado cliente com as métricas do lado servidor recolhidas no painel \textit{Railway Observability} durante a janela integral dos ensaios de carga (31/12/2026, 10:15--11:15).
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Telemetria do servidor \textit{Spring Boot} e do servidor de bases de dados \textit{MySQL} durante os testes de carga (1 a 1\,000 \glspl{vu}, \textit{Railway Observability}).}
+	\label{tab:telemetria_railway}
+	\scriptsize
+	\setlength{\tabcolsep}{3.5pt}
+	\begin{tabularx}{\textwidth}{L{3.8cm} C{2.3cm} C{2.6cm} Y}
+		\toprule
+		\tabhead{Métrica de Infraestrutura} & \tabhead{Repouso (\textit{Baseline})} & \tabhead{Pico sob Carga (1\,000 \glspl{vu})} & \tabhead{Interpretação Técnica} \\
+		\midrule
+		CPU — \textit{Spring Boot} (\texttt{tarefas-api}) & 0,002\,vCPU & $\approx 1{,}30$\,vCPU & Escalamento elástico sob serialização \gls{json} e validação \gls{jwt}. \\
+		\rowcolor{rowshade}
+		CPU — Servidor de BD \textit{MySQL} & 0,010\,vCPU & $<0{,}20$\,vCPU & Consultas indexadas (\texttt{UNIQUE}, \texttt{@EntityGraph}) mantêm baixa carga na BD. \\
+		Memória RAM — \textit{Spring Boot} & 375\,MiB & $\approx 640$\,MiB & Estabilização da \textit{heap} \textit{JVM} sem erros de memória. \\
+		\rowcolor{rowshade}
+		Memória RAM / Disco — \textit{MySQL} & 323\,MiB / 177\,MiB & 323\,MiB / 177\,MiB & Perfil de memória e volume em disco totalmente estáveis. \\
+		Débito no \textit{Edge Proxy} (pico 11:14) & $<1$\,req/s & 466\,req/s & Pico observado sob 1\,000 \glspl{vu} no \textit{front-end} (30\,MiB/s saída). \\
+		\rowcolor{rowshade}
+		Códigos \gls{http} no pico (11:14 / 11:04) & --- & 14\,k / 2,99\,k \texttt{2xx}; 0 \texttt{4xx}; 0 \texttt{5xx} & Zero respostas de erro do servidor em toda a campanha. \\
+		Latência de cauda (\textit{back-end}, 1\,000 \glspl{vu}) & --- & $P_{50}=\SI{12,63}{\second}$; $P_{95}=\SI{18,74}{\second}$; $P_{99}=\SI{22,33}{\second}$ & Fila de espera sob saturação com degradação controlada (0 quedas). \\
+		\rowcolor{rowshade}
+		Registos de erro (\textit{Error logs}) & 0 erros & 0 erros & Ausência total de exceções não tratadas ou falhas de ligação. \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Usabilidade}
+\label{sec:testes_usabilidade}
+
+Segundo a norma ISO~9241-11:2018~\cite{ISO9241_11}, a \gls{usabilidade} avalia-se em \textbf{eficácia}, \textbf{eficiência} e \textbf{satisfação}. Em cumprimento da diretiva da \gls{uc} de realizar o ensaio de usabilidade sobre a interface \textit{Web} pública com \textbf{$n = 10$ participantes}~\cite{Nielsen1994}, publicou-se um questionário anónimo bilingue em \textit{Google Forms} baseado na escala padronizada \gls{sus_term} de Brooke~\cite{Brooke1996} (Tabela~\ref{tab:questionario_sus}), cuja pontuação individual $\text{SUS}_k \in [0, 100]$ é dada por:
+\begin{equation}
+	\text{SUS}_k = 2{,}5 \times \left[ \sum_{j \in \{1,3,5,7,9\}} (s_{k,j} - 1) + \sum_{j \in \{2,4,6,8,10\}} (5 - s_{k,j}) \right]
+	\label{eq:sus}
+\end{equation}
+interpretada segundo a escala adjetiva de Bangor \textit{et al.}~\cite{Bangor2008} ($>68$: acima da média; $>71{,}4$: \textit{Bom}; $>85{,}5$: \textit{Excelente}) e analisada estatisticamente através da ferramenta \textit{SUS Analysis Toolkit} (\url{https://analysis.sus.tools}). O protocolo propõe aos 10 participantes criar conta própria, criar e editar tarefas com categoria, prioridade e prazo, alternar o idioma da interface (\texttt{EN}/\texttt{PT}/\texttt{ES}), terminar sessão e preencher o inquérito anónimo.
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Itens do questionário \gls{sus} (escala Likert 1--5) aplicado à interface \textit{Web} pública ($n = 10$).}
+	\label{tab:questionario_sus}
+	\scriptsize
+	\setlength{\tabcolsep}{3.5pt}
+	\begin{tabularx}{\textwidth}{C{0.7cm} Y C{2.3cm}}
+		\toprule
+		\tabhead{\#} & \tabhead{Afirmação (adaptação PT-PT de Brooke~\cite{Brooke1996})} & \tabhead{Média $\mu \pm \sigma$ ($n=10$)} \\
+		\midrule
+		1 & Penso que gostaria de utilizar esta aplicação com frequência. & \apreencher \\
+		\rowcolor{rowshade}
+		2 & Considerei a aplicação desnecessariamente complexa. & \apreencher \\
+		3 & Achei a aplicação fácil de utilizar. & \apreencher \\
+		\rowcolor{rowshade}
+		4 & Penso que precisaria de apoio técnico para utilizar esta aplicação. & \apreencher \\
+		5 & Considerei que as funcionalidades estavam bem integradas. & \apreencher \\
+		\rowcolor{rowshade}
+		6 & Achei que existia demasiada inconsistência nesta aplicação. & \apreencher \\
+		7 & Imagino que a maioria das pessoas aprenderia a utilizá-la rapidamente. & \apreencher \\
+		\rowcolor{rowshade}
+		8 & Considerei a aplicação muito incómoda de utilizar. & \apreencher \\
+		9 & Senti-me muito confiante ao utilizar a aplicação. & \apreencher \\
+		\rowcolor{rowshade}
+		10 & Precisei de aprender muitas coisas antes de começar a utilizá-la. & \apreencher \\
+		\midrule
+		\multicolumn{2}{r}{\textbf{Pontuação média global \gls{sus} (0--100) / Desvio-padrão / Classificação Bangor:}} & \apreencher \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\begin{espacoautor}[Resultados Finais do Estudo SUS ($n=10$) — \texttt{analysis.sus.tools}]
+Após recolher as 10 respostas no \textit{Google Forms} e importar o CSV em \url{https://analysis.sus.tools}, substituir cada \apreencher{} na Tabela~\ref{tab:questionario_sus}, incluir o gráfico de distribuição \gls{sus} gerado pela ferramenta e sintetizar os comentários qualitativos dos participantes.
+\end{espacoautor}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Discussão}
+\label{sec:discussao}
+
+A análise quantitativa e arquitetural dos resultados experimentais evidencia cinco conclusões técnicas fundamentais:
+\begin{enumerate}
+	\item \textbf{Fiabilidade funcional integral:} todas as baterias sequenciais na aplicação servidora (22/22, 220/220, 2\,200/2\,200 e 9\,941/9\,941 asserções em teste prolongado) e no \textit{front-end} (1\,000/1\,000 pedidos consecutivos a \SI{262}{\milli\second} médios) concluíram com \textbf{\SI{0,00}{\percent} de erros}, o que confirma a estabilidade dos controladores \textit{Spring Boot~4.2.0}, da camada \gls{jpa} (\texttt{@EntityGraph}) e da revogação \gls{jwt}.
+	\item \textbf{Escalabilidade e ponto de saturação (1 a 1\,000 \glspl{vu}):} entre 1 e 10 \glspl{vu}, tanto a aplicação servidora (\SI{320}{\milli\second} $\rightarrow$ \SI{335}{\milli\second}) como o \textit{front-end} (\SI{281}{\milli\second} $\rightarrow$ \SI{260}{\milli\second}) exibem escalamento quase linear, com aumento do débito em cerca de $10\times$ sem degradação de latência. A 100 \glspl{vu}, o \textit{front-end} estático atinge 301,42\,req/s a \SI{310}{\milli\second}, enquanto o \textit{back-end} autenticado atinge 82,44\,req/s a \SI{1,18}{\second} devido à serialização \gls{json} de listas extensas (\SI{381}{\kilo\byte} em \texttt{GET /api/tarefas}) e consultas relacionais. A 1\,000 \glspl{vu}, o sistema alcança o patamar de saturação (112,28\,req/s no \textit{back-end} e 432,00\,req/s no \textit{front-end}, com pico de 466\,req/s no \textit{proxy} \textit{Railway}), com aumento da latência por enfileiramento (\SI{8,77}{\second} e \SI{2,20}{\second}), mas com \textbf{degradação controlada integral (\SI{0,00}{\percent} de erros \texttt{4xx}/\texttt{5xx} e 0 exceções nos \textit{logs})}.
+	\item \textbf{Camada intermédia face à terceira camada:} a telemetria \textit{Railway} (Tabela~\ref{tab:telemetria_railway}) comprova que o servidor de bases de dados \textit{MySQL} permaneceu amplamente subutilizado ($<0{,}20$\,vCPU e 323\,MiB de RAM constantes), enquanto o principal consumo se concentra na serialização \gls{json} e na gestão de \textit{threads} do contentor \textit{Spring Boot} ($\approx 1{,}30$\,vCPU e 640\,MiB de RAM) — o que reforça a pertinência de paginação em \texttt{GET /api/tarefas} como trabalho futuro.
+	\item \textbf{Compromisso entre segurança e concorrência na autenticação:} o \gls{bcrypt} (custo~12) e a validação em \texttt{tokens\_autenticacao} asseguram elevada proteção criptográfica e revogação imediata; o ensaio preliminar de 20 \glspl{vu} com \textit{login} concorrente revelou ainda a conveniência de adicionar um identificador único \texttt{jti} (UUID) ao \textit{payload} \gls{jwt} para evitar colisões de assinatura dentro do mesmo segundo.
+	\item \textbf{Rastreabilidade e disponibilidade 24/7 sem alterações \gls{ddl}:} a identificação do criador (\texttt{criador}), a ativação ou desativação lógica (\texttt{ATIVO}/\texttt{INATIVO}) sem eliminação física e a publicação contínua \textit{Docker} + \textit{Railway} viabilizaram tanto os ensaios de carga pública como o estudo \gls{sus} com utilizadores externos.
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Sumário}
+\label{sec:sumario_cap4}
+
+Este capítulo apresentou a validação dos 16 cenários funcionais e de segurança (\texttt{TF01}--\texttt{TF16}), os resultados experimentais completos de desempenho sequencial (até 1\,000 pedidos e 9\,941 asserções com \SI{0,00}{\percent} de erro), a caracterização sob carga concorrente (1, 10, 100 e 1\,000 \glspl{vu} na aplicação servidora e no \textit{front-end}, com débitos de 112,28\,req/s e 432,00\,req/s e \SI{0,00}{\percent} de falhas), a telemetria da infraestrutura \textit{Railway} e o protocolo público de usabilidade \gls{sus} ($n=10$).
