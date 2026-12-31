@@ -1,0 +1,35 @@
+%----------------------------------------------------------------------------------------
+%	ABSTRACT PAGES
+%----------------------------------------------------------------------------------------
+
+\begin{abstract}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% MAIN LANGUAGE ABSTRACT %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Este relatório técnico-científico, elaborado no âmbito da Unidade Curricular de Redes Inteligentes e Serviços (RINTE) do Mestrado em Engenharia Eletrotécnica e de Computadores (MEEC) do Instituto Superior de Engenharia do Porto (ISEP), documenta a conceção, implementação, publicação e avaliação experimental de um sistema distribuído de Gestão de Tarefas suportado por um serviço \textit{Web} segundo o estilo arquitetural \textit{Representational State Transfer} (REST).
+
+O trabalho dá continuidade ao protótipo inicial centrado em \textit{JavaFX} (Trabalho N.\textordmasculine~1), baseado em \textit{Jakarta Servlets} manuais, sessões por \textit{cookie} (\texttt{JSESSIONID}) e duas tabelas relacionais. Para superar essas limitações, a solução evoluiu para um modelo cliente/servidor organizado em três camadas: na primeira camada (apresentação), duas aplicações cliente independentes — uma interface \textit{Web} trilingue (\texttt{EN}/\texttt{PT}/\texttt{ES}) em HTML5/CSS3/JavaScript e uma aplicação cliente \textit{desktop} em \textit{JavaFX}; na camada intermédia (processamento), uma aplicação servidora em \textit{Spring Boot~4.2.0} (Java~25, 32 classes Java, 14 \textit{endpoints} REST e empacotamento \texttt{WAR} compatível com \textit{Apache Tomcat~11}); e na terceira camada (armazenamento de informação), um servidor de bases de dados \textit{MySQL} normalizado com cinco tabelas (\texttt{utilizadores}, \texttt{categorias}, \texttt{prioridades}, \texttt{tarefas} e \texttt{tokens\_autenticacao}), acessível apenas a partir da camada intermédia e otimizado com \texttt{@EntityGraph}.
+
+No domínio da segurança e da rastreabilidade, a gestão de sessão deu lugar a autenticação \textit{stateless} com \textit{JSON Web Tokens} (JWT, HS384) associada a revogação imediata em base de dados (\texttt{usado} e \texttt{expira\_em}), cifragem \textit{BCrypt} (custo~12) com retrocompatibilidade e migração transparente dos \textit{hashes} \textit{PBKDF2-HMAC-SHA256} (120\,000 iterações) herdados da primeira fase, identificação do criador de cada tarefa e ativação ou desativação lógica de contas (\texttt{ATIVO}/\texttt{INATIVO}) sem eliminação física. Após a validação inicial por túnel HTTPS reverso (\textit{ngrok}), o serviço foi contentorizado em \textit{Docker} (\textit{multi-stage}) e publicado em operação contínua 24/7 por HTTPS na plataforma \textit{Railway}.
+
+A avaliação experimental em produção confirmou \SI{0,00}{\percent} de falhas nos 16 cenários funcionais e de segurança (até 9\,941 asserções em estabilidade prolongada e 1\,000 pedidos consecutivos no \textit{front-end} a \SI{262}{\milli\second} médios) e escalabilidade controlada sob carga concorrente de 1 a 1\,000 utilizadores virtuais durante \SI{1}{\minute}, com débitos máximos de 112,28\,req/s na aplicação servidora, 432,00\,req/s no \textit{front-end} e 466\,req/s no \textit{proxy} de entrada, sem erros \texttt{4xx}/\texttt{5xx} nem registos de erro, a par da preparação do estudo público de usabilidade \textit{System Usability Scale} (SUS) com 10 participantes.
+
+\vspace*{6mm}
+\noindent
+\textbf{\keywordslabel}: Serviço \textit{Web} REST, \textit{Spring Boot}, \textit{JavaFX}, \textit{MySQL}, \textit{JSON Web Tokens}, \textit{BCrypt}, Arquitetura de Três Camadas, \textit{Docker}, Avaliação de Desempenho.
+%%%%%%%%%%%%%%%%%%%%%%%%% END OF THE MAIN LANGUAGE ABSTRACT %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\end{abstract}
+
+\begin{secondlangabstract}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% SECOND LANGUAGE ABSTRACT %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+This technical-scientific report, prepared within the Intelligent Networks and Services (RINTE) course of the Master in Electrical and Computer Engineering (MEEC) at the Instituto Superior de Engenharia do Porto (ISEP), documents the design, implementation, cloud deployment, and experimental evaluation of a distributed Task Management system built around a Representational State Transfer (REST) Web service.
+
+The work extends the initial \textit{JavaFX} prototype (Assignment~1), which relied on manual \textit{Jakarta Servlets}, cookie-based sessions (\texttt{JSESSIONID}), and two relational tables. To overcome those limitations, the solution evolves into a three-tier client/server architecture: a first tier (presentation) comprising two decoupled client applications — a trilingual (\texttt{EN}/\texttt{PT}/\texttt{ES}) HTML5/CSS3/JavaScript Web interface and a \textit{JavaFX} desktop client; a middle tier (processing) implemented as a \textit{Spring Boot~4.2.0} server application (Java~25, 32 Java classes, 14 REST endpoints, and \texttt{WAR} packaging compatible with \textit{Apache Tomcat~11}); and a third tier (data storage) supported by a normalized five-table \textit{MySQL} database server (\texttt{utilizadores}, \texttt{categorias}, \texttt{prioridades}, \texttt{tarefas}, and \texttt{tokens\_autenticacao}), accessible exclusively from the middle tier and optimized with \texttt{@EntityGraph}.
+
+Regarding security and traceability, cookie sessions are replaced with stateless HMAC-SHA384 JSON Web Tokens (JWT) paired with immediate database-backed revocation (\texttt{usado} and \texttt{expira\_em}), \textit{BCrypt} password hashing (cost factor~12) with transparent verification and migration for legacy \textit{PBKDF2-HMAC-SHA256} hashes (120\,000 iterations), explicit task creator attribution, and logical account activation/deactivation (\texttt{ATIVO}/\texttt{INATIVO}) without physical deletion. Following initial remote testing through an HTTPS reverse tunnel (\textit{ngrok}), the service was containerized using a multi-stage \textit{Docker} build and deployed for continuous 24/7 HTTPS operation on \textit{Railway}.
+
+Experimental validation in production achieved 0.00\,\% failure across all 16 functional and security scenarios (up to 9\,941 passing assertions in extended stability runs and 1\,000 sequential front-end requests averaging 262\,ms) and controlled scalability under concurrent loads from 1 to 1\,000 virtual users over 1\,min, reaching 112.28\,req/s on the server application, 432.00\,req/s on the front-end, and 466\,req/s at the edge proxy with zero \texttt{4xx}/\texttt{5xx} responses or error logs, alongside a public System Usability Scale (SUS) study protocol with 10 participants.
+
+\vspace*{6mm}
+\noindent
+\textbf{\keywordslabel}: REST Web Service, \textit{Spring Boot}, \textit{JavaFX}, \textit{MySQL}, JSON Web Tokens, \textit{BCrypt}, Three-Tier Architecture, \textit{Docker}, Performance Evaluation.
+%%%%%%%%%%%%%%%%%%%%%%%%%% END OF THE SECOND LANGUAGE ABSTRACT %%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\end{secondlangabstract}
