@@ -5,13 +5,13 @@
 \chapter{Conclusão}
 \label{chap:conclusao}
 
-Com a implementação concluída, a plataforma publicada em produção e a campanha experimental encerrada, apresenta-se o balanço final do Trabalho N.\textordmasculine~2 de \gls{rinte}. A Secção~\ref{sec:sumario_resultados} resume os resultados atingidos, a Secção~\ref{sec:limitacoes} analisa as limitações encontradas e a Secção~\ref{sec:desenvolvimento_futuro} propõe melhorias para iterações futuras.
+Com a implementação concluída, a plataforma publicada no servidor público e a campanha experimental encerrada, apresenta-se o balanço final do Trabalho N.\textordmasculine~2 de \gls{rinte}. A Secção~\ref{sec:sumario_resultados} resume os resultados atingidos, a Secção~\ref{sec:limitacoes} analisa as limitações encontradas e a Secção~\ref{sec:desenvolvimento_futuro} propõe melhorias para iterações futuras.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Sumário dos Resultados}
 \label{sec:sumario_resultados}
 
-O projeto concretizou a transição do protótipo inicial em \textit{Jakarta Servlets} e duas tabelas para um serviço \textit{Web} \gls{rest} completo em produção, organizado segundo uma \gls{arquitetura_tres_camadas} centrada em \textit{Spring Boot~4.2.0}. Os principais resultados distribuem-se por quatro planos:
+O projeto concretizou a transição do protótipo inicial em \textit{Jakarta Servlets} e duas tabelas para um serviço \textit{Web} \gls{rest} completo no servidor público, organizado segundo uma \gls{arquitetura_tres_camadas} centrada em \textit{Spring Boot~4.2.0}. Os principais resultados distribuem-se por quatro planos:
 \begin{itemize}
 	\item Na terceira camada, consolidou-se o esquema relacional normalizado de \num{5} tabelas (\texttt{utilizadores}, \texttt{categorias}, \texttt{prioridades}, \texttt{tarefas} e \texttt{tokens\_autenticacao}) em \path{DataBase/gestao_tarefas.sql}. O esquema físico manteve-se estável sem alterações \gls{ddl} posteriores e com acesso regido pelo \gls{menor_privilegio}.
 	\item Na camada intermédia, desenvolveu-se a aplicação servidora em \textit{Spring Boot~4.2.0} com \num{32} classes Java comentadas em inglês, empacotamento \gls{war} compatível com \textit{Apache Tomcat~11}, \num{14} \glspl{endpoint} \gls{rest} e \num{8} \glspl{dto} (\textit{Java Records}). Incorporou-se autenticação \gls{stateless} \gls{jwt} HS384 com invalidação na base de dados, cifragem \gls{bcrypt} (custo~12) com migração transparente de \gls{pbkdf2}, registo do criador em cada tarefa (\texttt{criador}), ativação ou desativação lógica de contas (\texttt{ATIVO}/\texttt{INATIVO}) sem remoção definitiva e consultas mais eficientes com \texttt{@EntityGraph}.
