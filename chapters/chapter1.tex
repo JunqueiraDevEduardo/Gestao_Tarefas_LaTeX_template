@@ -37,7 +37,7 @@ O Trabalho N.\textordmasculine~2 supera essas limitações ao substituir os \tex
 		3.\textordfeminine{} Camada (Armazenamento) & \gls{jdbc} direto e \num{2} tabelas & \textit{Spring Data \gls{jpa}}, \textit{Hibernate~7.4} (\texttt{@EntityGraph}), \textit{HikariCP} e \num{5} tabelas normalizadas \\
 		Segurança e Rastreabilidade & \textit{Cookie} \texttt{JSESSIONID}, \gls{pbkdf2} e remoção definitiva & \gls{jwt} (HS384) com invalidação na BD, \gls{bcrypt} (custo~12), registo do criador e estado lógico (\texttt{ATIVO}/\texttt{INATIVO}) \\
 		\rowcolor{rowshade}
-		Implantação e Avaliação & \texttt{localhost}; \num{8} testes funcionais manuais & \textit{Docker} + \textit{Railway} \gls{https} 24/7; \num{16} casos funcionais, carga (\num{1} a \num{1000} \glspl{vu}) e estudo \gls{sus} ($n=10$) \\
+		Publicação e Avaliação & \texttt{localhost}; \num{8} testes funcionais manuais & \textit{Docker} + \textit{Railway} \gls{https} 24/7; \num{16} casos funcionais, carga (\num{1} a \num{1000} \glspl{vu}) e estudo \gls{sus} ($n=10$) \\
 		\bottomrule
 	\end{tabularx}
 \end{table}
