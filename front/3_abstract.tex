@@ -1,0 +1,11 @@
+%----------------------------------------------------------------------------------------
+%	ABSTRACT PAGES
+%----------------------------------------------------------------------------------------
+
+\begin{abstract}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% MAIN LANGUAGE ABSTRACT %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Este relatório técnico-científico, elaborado no âmbito da Unidade Curricular de Redes Inteligentes e Serviços (RINTE) do Mestrado em Engenharia Eletrotécnica e de Computadores (MEEC) do Instituto Superior de Engenharia do Porto (ISEP), documenta a conceção, implementação, publicação e avaliação experimental de um sistema distribuído de Gestão de Tarefas suportado por um serviço \textit{Web} segundo o estilo arquitetural \textit{Representational State Transfer} (REST).
+
+O trabalho dá continuidade ao protótipo inicial centrado em \textit{JavaFX} (Trabalho N.\textordmasculine~1), baseado em \textit{Jakarta Servlets} manuais, sessões por \textit{cookie} (\texttt{JSESSIONID}) e duas tabelas relacionais. Para superar essas limitações, a solução evoluiu para um modelo cliente/servidor organizado em três camadas: na primeira camada (apresentação), duas aplicações cliente independentes — uma interface \textit{Web} trilingue (\texttt{EN}/\texttt{PT}/\texttt{ES}) em HTML5/CSS3/JavaScript e uma aplicação cliente \textit{desktop} em \textit{JavaFX}; na camada intermédia (processamento), uma aplicação servidora em \textit{Spring Boot~4.2.0} (Java~25, 32 classes Java, 14 \textit{endpoints} REST e empacotamento \texttt{WAR} compatível com \textit{Apache Tomcat~11}); e na terceira camada (armazenamento de informação), um servidor de bases de dados \textit{MySQL} normalizado com cinco tabelas (\texttt{utilizadores}, \texttt{categorias}, \texttt{prioridades}, \texttt{tarefas} e \texttt{tokens\_autenticacao}), acessível apenas a partir da camada intermédia e otimizado com \texttt{@EntityGraph}.
+
+No domínio da segurança e da rastreabilidade, a gestão de sessão deu lugar a autenticação \textit{stateless} com \textit{JSON Web Tokens} (JWT, HS384) associada a revogação imediata em base de dados (\texttt{
