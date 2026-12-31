@@ -35,7 +35,7 @@ O problema consiste, portanto, em conceber, implementar e publicar um serviço \
 
 \subsubsection{Atores e Diagrama de Casos de Uso}
 
-O sistema distingue três perfis de ator, nos quais os dois perfis autenticados ficam registados na coluna \texttt{utilizadores.papel}:
+O sistema distingue três perfis de ator, nos quais os dois perfis autenticados ficam registados na coluna \texttt{utilizadores.perfil}:
 \begin{itemize}
 	\item \textbf{Visitante (Não Autenticado):} verifica a disponibilidade da \gls{api}, cria uma nova conta, autentica-se para obter um \gls{jwt} e consulta as listas públicas de categorias e prioridades.
 	\item \textbf{Utilizador Comum (\texttt{UTILIZADOR}):} consulta o seu perfil, termina sessão com revogação imediata do \textit{token} e cria, consulta ou atualiza apenas as suas tarefas. Não pode aceder a tarefas de terceiros, criar categorias nem gerir contas.
@@ -82,7 +82,7 @@ A Tabela~\ref{tab:casos_uso} estabelece a correspondência entre os casos de uso
 		UC09 & Atualizar tarefa & Autentic. & \texttt{PUT} & \texttt{/api/tarefas/\{id\}} & \texttt{ADMIN}: qualquer; \texttt{UTILIZADOR}: apenas própria (\texttt{404} alheia). \\
 		UC10 & Criar categoria & \texttt{ADMIN} & \texttt{POST} & \texttt{/api/categorias} & Insere nova categoria temática em \texttt{categorias}. \\
 		\rowcolor{rowshade}
-		UC11 & Listar utilizadores & \texttt{ADMIN} & \texttt{GET} & \texttt{/api/utilizadores} & Lista contas registadas (papel e estado) sem \textit{hashes}. \\
+		UC11 & Listar utilizadores & \texttt{ADMIN} & \texttt{GET} & \texttt{/api/utilizadores} & Lista contas registadas (perfil e estado) sem \textit{hashes}. \\
 		UC12 & Criar utilizador & \texttt{ADMIN} & \texttt{POST} & \texttt{/api/utilizadores} & Cria conta \texttt{UTILIZADOR} ou \texttt{ADMIN} com \gls{bcrypt} 12. \\
 		\rowcolor{rowshade}
 		UC13 & Estado de conta & \texttt{ADMIN} & \texttt{PUT} & \texttt{/api/utilizadores/}\newline\texttt{\{id\}/estado} & Alterna \texttt{ATIVO} $\leftrightarrow$ \texttt{INATIVO}; bloqueia autodesativação (\texttt{400}). \\
