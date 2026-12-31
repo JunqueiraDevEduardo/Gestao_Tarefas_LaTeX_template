@@ -1,0 +1,461 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Capítulo 3 — Solução (Conceção e Implementação)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Solução (Conceção e Implementação)}
+\label{chap:solucao}
+
+Este capítulo apresenta a conceção arquitetural e a implementação final do sistema distribuído de Gestão de Tarefas. A Secção~\ref{sec:ferramentas_tecnologias} fundamenta a escolha da pilha tecnológica e da estratégia de alojamento; a Secção~\ref{sec:arquitetura} descreve o modelo cliente/servidor organizado em três camadas, o ciclo de vida \gls{jwt} e a transição do túnel \textit{ngrok} para contentorização \textit{Docker} na plataforma \textit{Railway}; a Secção~\ref{sec:modelo_dados} detalha o modelo relacional normalizado em cinco tabelas e as otimizações \gls{jpa}; as Secções~\ref{sec:frontend} e~\ref{sec:backend} documentam a implementação da primeira camada (aplicação \textit{Web} trilingue e aplicação cliente \textit{JavaFX}) e da camada intermédia (aplicação servidora \textit{Spring Boot~4.2.0}, 32 classes Java e 14 \glspl{endpoint}); por último, a Secção~\ref{sec:sumario_cap3} apresenta o sumário do capítulo.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Ferramentas e Tecnologias}
+\label{sec:ferramentas_tecnologias}
+
+Para substituir os \textit{Jakarta Servlets} manuais do Trabalho N.\textordmasculine~1 por um serviço \textit{Web} \gls{rest} modular e escalável, avaliaram-se as principais opções do ecossistema Java (\textit{Apache Axis2}, \textit{Jersey}/\gls{jaxrs} e \textit{Spring Boot}~\cite{SpringBootDocs}) bem como as alternativas de disponibilização remota (\textit{Vercel}, túnel \textit{ngrok}~\cite{NgrokDocs} e publicação contínua em \textit{Docker} + \textit{Railway}). A Tabela~\ref{tab:comparacao_tech} sintetiza os critérios técnicos que fundamentaram cada decisão.
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Estudo comparativo de \textit{frameworks} de \textit{back-end} e estratégias de disponibilização pública.}
+	\label{tab:comparacao_tech}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\begin{tabularx}{\textwidth}{L{2.4cm} L{2.3cm} Y L{2.5cm}}
+		\toprule
+		\tabhead{Opção} & \tabhead{Tipo / Ecossistema} & \tabhead{Avaliação Técnica no Contexto do Projeto} & \tabhead{Decisão} \\
+		\midrule
+		\textit{Apache Axis2} & \gls{soap}/\gls{xml} (WSDL) & Verboso para \gls{rest}/\gls{json} (exige \texttt{axis2.xml}, \texttt{services.xml} e \texttt{.aar}); no \textit{Tomcat~11} requer especificamente o \gls{war} 2.0.2. & Descartado \\
+		\rowcolor{rowshade}
+		\textit{Jersey} (\gls{jaxrs}) & Jakarta REST & Leve com anotações \texttt{@Path}/\texttt{@GET}, mas requer integração manual de \gls{orm}, validação e segurança \gls{jwt}. & Alternativa secundária \\
+		\textbf{\textit{Spring Boot~4.2}} & \textit{Spring Framework} & Integração nativa de \textit{Jackson} \gls{json}, \gls{cors}, \textit{Spring Data \gls{jpa}}, \textit{Spring Security}, \textit{Tomcat~11} embutido e geração de \gls{war}. & \textbf{Adotado} \\
+		\midrule
+		\textit{Vercel} & \textit{Hosting} estático & Orientado a \textit{front-ends} estáticos e funções \textit{serverless} (Node.js); incompatível com \textit{Spring Boot}/\textit{Tomcat} e \textit{MySQL} contínuo. & Incompatível \\
+		\rowcolor{rowshade}
+		\textit{ngrok~3.39} & \gls{tunel_reverso} \gls{https} & Útil em desenvolvimento para expor \texttt{localhost} com inspetor em \texttt{127.0.0.1:4040}, mas depende de uma máquina local em funcionamento e exibe aviso intermédio. & Validação inicial \\
+		\textbf{\textit{Docker} + \textit{Railway}} & Contentorização / Nuvem & Compilação automática a partir do \textit{GitHub} via \texttt{Dockerfile}, \textit{MySQL} gerido, \gls{https} nativo 24/7 e painel de observabilidade. & \textbf{Adotado (produção)} \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+O desenvolvimento decorreu em \textit{MacBook Air M2} (\textit{macOS Apple Silicon}, \texttt{aarch64}), com portabilidade integral para contentores Linux (\textit{Docker}) na nuvem. A Tabela~\ref{tab:stack_tecnologica} reúne as tecnologias e versões utilizadas, e a Listagem~\ref{lst:pom_xml} apresenta o excerto principal de \path{tarefas-api/pom.xml}, no qual o âmbito \texttt{provided} em \texttt{spring-boot-starter-tomcat} assegura dupla compatibilidade entre \textit{Apache Tomcat~11} embutido e empacotamento \gls{war} para servidor externo.
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Pilha tecnológica e versões utilizadas em desenvolvimento e produção.}
+	\label{tab:stack_tecnologica}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\begin{tabularx}{\textwidth}{L{2.9cm} L{3.6cm} Y}
+		\toprule
+		\tabhead{Camada / Domínio} & \tabhead{Tecnologia e Versão} & \tabhead{Papel no Sistema} \\
+		\midrule
+		Linguagem / \gls{jdk} & Java~25 (\texttt{pom.xml} / \textit{Temurin~25}) & Compilação e execução da aplicação servidora e do cliente \textit{JavaFX}. \\
+		\rowcolor{rowshade}
+		1.\textordfeminine{} Camada (\textit{Front-end}) & \gls{html}5/\gls{css}3/JS (\texttt{EN}/\texttt{PT}/\texttt{ES}); \textit{JavaFX \gls{sdk} 27.0.1}~\cite{OpenJFXDocs} & Interface \textit{Web} trilingue servida pela API e aplicação cliente \textit{desktop} \textit{JavaFX}. \\
+		2.\textordfeminine{} Camada (\textit{Back-end}) & \textit{Spring Boot~4.2.0}, \textit{WebMVC}, \textit{Validation} & 6 controladores \gls{rest}, 8 \glspl{dto} (\textit{Records}), \textit{Jackson} e tratamento global de erros. \\
+		\rowcolor{rowshade}
+		Segurança & \textit{Spring Security} + \textit{JJWT~0.13.0}~\cite{SpringSecurityDocs} & Cadeia \gls{rbac} \gls{stateless}, \gls{bcrypt} (custo~12) e \glspl{jwt} HS384 com revogação na BD. \\
+		3.\textordfeminine{} Camada (Dados / \gls{orm}) & \textit{Spring Data \gls{jpa}}, \textit{Hibernate~7.4}, \textit{HikariCP}~\cite{SpringDataJPADocs} & Mapeamento \gls{orm}, consultas otimizadas (\texttt{@EntityGraph}) e \gls{pool_ligacoes}. \\
+		\rowcolor{rowshade}
+		Servidor / Nuvem & \textit{Tomcat~11}~\cite{TomcatDocs}, \textit{MySQL}~\cite{MySQLDocs}, \textit{Docker}, \textit{Railway} & Contentor \textit{multi-stage}, servidor de bases de dados gerido e disponibilidade \gls{https} 24/7. \\
+		Testes / \gls{ide} & \textit{Postman}~\cite{PostmanPerfDocs}, \textit{Railway Observability}, \textit{Eclipse}, \textit{Git} & Validação funcional, carga (1--1\,000 \glspl{vu}), telemetria e controlo de versões. \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\begin{lstlisting}[language=XML, caption={Excerto das dependências principais em \texttt{tarefas-api/pom.xml}.}, label={lst:pom_xml}]
+<parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.0</version>
+</parent>
+<groupId>junqueira.dev.eduardo</groupId>
+<artifactId>tarefas-api</artifactId>
+<packaging>war</packaging>
+<properties>
+    <java.version>25</java.version>
+    <jjwt.version>0.13.0</jjwt.version>
+</properties>
+<!-- Starters: webmvc, data-jpa, security, validation, tomcat (provided),
+     mysql-connector-j (runtime) e io.jsonwebtoken:jjwt-{api,impl,jackson} 0.13.0 -->
+\end{lstlisting}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Arquitetura}
+\label{sec:arquitetura}
+
+O sistema concretiza o modelo cliente/servidor organizado em três camadas (\gls{arquitetura_tres_camadas}), com níveis de acesso estritamente separados de modo que nenhuma aplicação cliente aceda diretamente ao \gls{sgbd}: (i) a \textbf{primeira camada (Apresentação)} integra as aplicações cliente — interface \textit{Web} trilingue no navegador, aplicação cliente \textit{desktop} em \textit{JavaFX} e coleções \textit{Postman}; (ii) a \textbf{segunda camada ou camada intermédia (Processamento / Aplicação Servidora)} concentra a lógica da aplicação, o controlo de acesso em \textit{Spring Security} (\texttt{JwtAuthenticationFilter}), os 6 controladores \gls{rest} (\texttt{@RestController}), os serviços de criptografia (\texttt{JwtService} e \texttt{PasswordSecurityService}) e a camada de repositórios \gls{jpa}/\textit{HikariCP} em contentor \textit{Docker} no \textit{Railway}; e (iii) a \textbf{terceira camada (Armazenamento de Informação)} consiste no servidor de bases de dados relacionais \textit{MySQL}, acessível exclusivamente a partir da camada intermédia, com suporte a transações \gls{acid} sobre cinco tabelas normalizadas. A Figura~\ref{fig:arquitetura_3camadas} ilustra esta organização.
+
+\begin{figure}[!htbp]
+	\centering
+	\resizebox{\textwidth}{!}{%
+	\begin{tikzpicture}[
+		layer/.style={draw=isepblue, thick, rounded corners=6pt, fill=gray!5, inner sep=8pt},
+		box/.style={draw=isepaccent, fill=white, rounded corners=4pt, minimum width=3.85cm, minimum height=1.0cm, align=center, font=\scriptsize},
+		subbox/.style={draw=isepblue!70, fill=iseplight, rounded corners=3pt, minimum width=4.5cm, minimum height=0.78cm, align=center, font=\scriptsize},
+		db/.style={cylinder, shape border rotate=90, aspect=0.22, draw=isepblue, fill=iseplight, minimum width=3.25cm, minimum height=2.3cm, align=center, font=\scriptsize},
+		tunnel/.style={draw=authorframe, fill=authorbg, rounded corners=4pt, dashed, thick, minimum width=2.45cm, minimum height=1.4cm, align=center, font=\scriptsize\bfseries, text=authorframe!90!black},
+		arr/.style={-{Stealth[length=2.2mm]}, thick, draw=isepblue},
+		biarr/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]}, thick, draw=isepblue}
+	]
+		% Layer 1
+		\node[box] (jfx) at (0, 2.3) {\textbf{Aplicação Cliente JavaFX}\\{\tiny \texttt{AppTarefas} + \texttt{Api} + \texttt{JsonSimples}}\\{\tiny \texttt{HttpClient} + Bearer JWT}};
+		\node[box] (web) at (0, 0.8) {\textbf{Interface Web Trilingue}\\{\tiny \texttt{static/index.html} (\texttt{EN}/\texttt{PT}/\texttt{ES})}\\{\tiny Chamadas assíncronas \texttt{fetch()}}};
+		\node[box] (pm) at (0, -0.7) {\textbf{Postman (Testes / Carga)}\\{\tiny Validação funcional e segurança}\\{\tiny Carga concorrente 1--1\,000 VUs}};
+		\begin{scope}[on background layer]
+			\node[layer, fit=(jfx)(web)(pm), label={[font=\bfseries\scriptsize, text=isepblue]above:1.\textordfeminine{} Camada: Apresentação (Aplicações Cliente)}] (L1) {};
+		\end{scope}
+
+		% Transport
+		\node[tunnel] (cloud) at (4.5, 0.8) {HTTPS / JSON\\Bearer JWT\\{\tiny \textit{Railway} 24/7}\\{\tiny (ou \texttt{localhost:8080})}};
+
+		% Layer 2
+		\node[subbox] (sec) at (9.8, 2.5) {\textbf{Segurança \& Filtro JWT (HS384)}\\{\tiny \texttt{SecurityConfig}, \texttt{JwtAuthenticationFilter}}};
+		\node[subbox] (ctrl) at (9.8, 1.35) {\textbf{6 Controladores REST \& 8 DTOs}\\{\tiny 14 \textit{endpoints}, Jackson JSON, \texttt{RestExceptionHandler}}};
+		\node[subbox] (srv) at (9.8, 0.2) {\textbf{Serviços de Criptografia}\\{\tiny \texttt{PasswordSecurityService} (BCrypt 12), \texttt{JwtService}}};
+		\node[subbox] (repo) at (9.8, -0.95) {\textbf{Acesso a Dados ORM \& Pool}\\{\tiny \textit{Spring Data JPA}, \texttt{@EntityGraph}, Hibernate 7.4, HikariCP}};
+		\begin{scope}[on background layer]
+			\node[layer, fit=(sec)(ctrl)(srv)(repo), label={[font=\bfseries\scriptsize, text=isepblue]above:2.\textordfeminine{} Camada (Intermédia): Aplicação Servidora (Spring Boot 4.2 / Docker / Tomcat 11)}] (L2) {};
+		\end{scope}
+
+		% Layer 3
+		\node[db] (mysql) at (16.7, 0.8) {\textbf{MySQL (Railway)}\\{\tiny Porta TCP 3306}\\{\tiny 5 tabelas normalizadas}\\{\tiny Esquema físico estável}\\{\tiny (\texttt{ddl-auto=none})}};
+		\begin{scope}[on background layer]
+			\node[layer, fit=(mysql), label={[font=\bfseries\scriptsize, text=isepblue]above:3.\textordfeminine{} Camada: Servidor de Bases de Dados}] (L3) {};
+		\end{scope}
+
+		% Arrows
+		\draw[biarr] (jfx.east) -- ++(0.45,0) |- (cloud.west);
+		\draw[biarr] (web.east) -- (cloud.west);
+		\draw[biarr] (pm.east) -- ++(0.45,0) |- (cloud.west);
+		\draw[biarr] (cloud.east) -- (L2.west);
+
+		\draw[arr] (sec) -- (ctrl);
+		\draw[arr] (ctrl) -- (srv);
+		\draw[arr] (srv) -- (repo);
+
+		\draw[biarr] (L2.east) -- node[above, font=\tiny\bfseries, text=isepblue]{JDBC / SQL} node[below, font=\tiny, text=gray!70!black]{Rede Privada} (L3.west);
+	\end{tikzpicture}%
+	}
+	\caption{Arquitetura cliente/servidor organizada em três camadas em produção (\textit{Docker} + \textit{Railway}).}
+	\label{fig:arquitetura_3camadas}
+\end{figure}
+
+\subsection{Fluxo de Autenticação JWT (HS384) e Controlo de Revogação}
+
+Para conciliar o modelo \gls{stateless} dos \glspl{jwt}~\cite{RFC7519} com a exigência de revogação determinística no encerramento de sessão, cada \textit{token} emitido no \textit{login} ou registo — assinado com \gls{hmac}-SHA384 (HS384) e validade de \SI{1}{\hour} — fica simultaneamente registado em \texttt{tokens\_autenticacao} com \texttt{usado = false}. Em cada pedido protegido, o filtro \texttt{JwtAuthenticationFilter} verifica a assinatura criptográfica e confirma no servidor de bases de dados que o \textit{token} não foi revogado nem expirou. A Figura~\ref{fig:sequencia_jwt} ilustra este ciclo completo.
+
+\begin{figure}[!htbp]
+	\centering
+	\resizebox{0.92\textwidth}{!}{%
+	\begin{tikzpicture}[
+		part/.style={draw=isepblue, fill=iseplight, rounded corners=3pt, minimum width=2.7cm, minimum height=0.7cm, align=center, font=\bfseries\scriptsize, text=isepblue},
+		msg/.style={-{Stealth[length=2mm]}, semithick, draw=isepblue},
+		ret/.style={-{Stealth[length=2mm]}, semithick, dashed, draw=isepaccent},
+		err/.style={-{Stealth[length=2mm]}, semithick, dashed, draw=codestring}
+	]
+		\node[part] (C) at (0,0) {Cliente\\(Web / JavaFX)};
+		\node[part] (F) at (4.2,0) {JwtAuthFilter\\(Spring Security)};
+		\node[part] (A) at (8.4,0) {Controladores\\\& Serviços};
+		\node[part] (D) at (12.6,0) {MySQL\\(5 tabelas)};
+		\foreach \x in {0,4.2,8.4,12.6} {\draw[gray!60, dashed] (\x,-0.38) -- (\x,-8.1);}
+
+		\draw[msg] (0,-0.9) -- node[above, font=\tiny]{\texttt{1. POST /api/auth/login \{username, password\}}} (8.4,-0.9);
+		\draw[msg] (8.4,-1.45) -- node[above, font=\tiny]{2. Verifica estado ATIVO + BCrypt/PBKDF2 (migra legado)} (12.6,-1.45);
+		\draw[msg] (8.4,-2.0) -- node[above, font=\tiny]{3. \texttt{INSERT tokens\_autenticacao (usado=false)}} (12.6,-2.0);
+		\draw[ret] (8.4,-2.55) -- node[above, font=\tiny]{\texttt{4. 200 OK \{token, expiresIn, utilizadorId, username, papel\}}} (0,-2.55);
+
+		\draw[msg] (0,-3.45) -- node[above, font=\tiny]{\texttt{5. GET /api/tarefas [Authorization: Bearer <JWT>]}} (4.2,-3.45);
+		\draw[msg] (4.2,-4.0) -- node[above, font=\tiny]{6. Valida HS384 + \texttt{usado=false \&\& expira\_em>NOW(UTC)}} (12.6,-4.0);
+		\draw[msg] (4.2,-4.55) -- node[above, font=\tiny]{7. Preenche \texttt{SecurityContext} (\texttt{ROLE\_ADMIN}/\texttt{ROLE\_UTILIZADOR})} (8.4,-4.55);
+		\draw[msg] (8.4,-5.1) -- node[above, font=\tiny]{8. Consulta tarefas (\texttt{@EntityGraph}: utilizador, categoria, prioridade)} (12.6,-5.1);
+		\draw[ret] (8.4,-5.65) -- node[above, font=\tiny]{\texttt{9. 200 OK [ \{id, criador, titulo, categoria, prioridade, deadline\} ]}} (0,-5.65);
+
+		\draw[msg] (0,-6.45) -- node[above, font=\tiny]{\texttt{10. POST /api/auth/logout [Bearer <JWT>]}} (8.4,-6.45);
+		\draw[msg] (8.4,-7.0) -- node[above, font=\tiny]{11. \texttt{UPDATE tokens\_autenticacao SET usado=true}} (12.6,-7.0);
+		\draw[msg] (0,-7.55) -- node[above, font=\tiny]{\texttt{12. Reutilização do mesmo JWT}} (4.2,-7.55);
+		\draw[err] (4.2,-8.0) -- node[above, font=\tiny, text=codestring]{\texttt{13. 401 Unauthorized (JSON UTF-8 — token revogado)}} (0,-8.0);
+	\end{tikzpicture}%
+	}
+	\caption{Diagrama de sequência do ciclo de vida de autenticação, autorização e revogação \gls{jwt} (HS384).}
+	\label{fig:sequencia_jwt}
+\end{figure}
+
+\subsection{Da Validação Inicial com \textit{ngrok} à Produção 24/7 em \textit{Docker} e \textit{Railway}}
+
+Durante as fases iniciais de testes remotos recorreu-se ao túnel reverso \textit{ngrok} (v3.39.13, região Europa, Figura~\ref{fig:tunel_ngrok}), que permitiu expor a instância local por \gls{https} com latência base de \SI{45}{\milli\second} e inspeção de tráfego em \path{http://127.0.0.1:4040}. Contudo, para disponibilizar a aplicação de forma permanente aos 10 participantes do estudo \gls{sus} e eliminar avisos intermédios ou interrupções provocadas pelo encerramento da máquina local, avançou-se para a contentorização em \textit{Docker} e publicação na plataforma \textit{Railway}.
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=0.66\textwidth]{tunel_ngrok.png}
+	\caption{Fase inicial de exposição remota via túnel \gls{https} \textit{ngrok} (v3.39.13, latência base \SI{45}{\milli\second}).}
+	\label{fig:tunel_ngrok}
+\end{figure}
+
+A Listagem~\ref{lst:dockerfile} mostra o \texttt{Dockerfile} \textit{multi-stage} que compila o pacote \gls{war} com \texttt{eclipse-temurin:25-jdk} e produz uma imagem de execução leve baseada apenas em \texttt{eclipse-temurin:25-jre}, na qual a porta, a ligação \textit{MySQL} e o segredo \gls{jwt} são injetados por variáveis de ambiente (\texttt{PORT}, \texttt{DB\_URL}, \texttt{DB\_USERNAME}, \texttt{DB\_PASSWORD} e \texttt{JWT\_SECRET}). Sempre que uma alteração é submetida no \textit{GitHub}, a plataforma \textit{Railway} recompila automaticamente a imagem e disponibiliza-a em \url{https://gestao-de-tarefas-rest-api-production.up.railway.app}.
+
+\begin{lstlisting}[language=bash, caption={Ficheiro \texttt{tarefas-api/Dockerfile} (\textit{build multi-stage} Java~25 para produção 24/7 no \textit{Railway}).}, label={lst:dockerfile}]
+# Stage 1: Build the Spring Boot WAR with Maven Wrapper on JDK 25
+FROM eclipse-temurin:25-jdk AS build
+WORKDIR /app
+COPY . .
+RUN chmod +x mvnw && ./mvnw -B clean package -DskipTests
+
+# Stage 2: Minimal JRE 25 runtime container
+FROM eclipse-temurin:25-jre
+WORKDIR /app
+COPY --from=build /app/target/*.war app.war
+EXPOSE 8080
+ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT:-8080} -jar app.war"]
+\end{lstlisting}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Modelo de Dados}
+\label{sec:modelo_dados}
+
+A conceção do modelo de dados da terceira camada evoluiu em três etapas: (1) duas tabelas no Trabalho N.\textordmasculine~1; (2) esboço inicial desenhado em aula (Figura~\ref{fig:esboco_er}), posteriormente normalizado para cinco entidades ao integrar a data de registo diretamente em \texttt{utilizadores.data\_registo}; e (3) consolidação definitiva em \path{DataBase/gestao_tarefas.sql}, com uniformização de chaves primárias (\texttt{id}), chaves estrangeiras no singular (\texttt{utilizador\_id}, \texttt{categoria\_id} e \texttt{prioridade\_id}), restrições \texttt{UNIQUE} e \texttt{tokens\_autenticacao.token} em \texttt{VARCHAR(512)}. Todas as funcionalidades adicionadas posteriormente — como a rastreabilidade do criador e a ativação ou desativação lógica de contas — apoiaram-se neste mesmo esquema físico sem qualquer alteração \gls{ddl}.
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width=0.55\textwidth]{esboco_modelo_er.jpg}
+	\caption{Esboço manuscrito inicial do modelo \gls{er} (18/11/2026) na transição de 2 para 5 entidades normalizadas.}
+	\label{fig:esboco_er}
+\end{figure}
+
+A Figura~\ref{fig:modelo_er_final} apresenta o modelo relacional final correspondente a \texttt{DataBase/gestao\_tarefas.sql}, complementado pela Tabela~\ref{tab:dicionario_tabelas} e pelo excerto \gls{ddl} da Listagem~\ref{lst:sql_schema}.
+
+\begin{figure}[!htbp]
+	\centering
+	\resizebox{\textwidth}{!}{%
+	\begin{tikzpicture}[
+		hdr/.style={draw=isepblue, fill=isepblue, text=white, font=\bfseries\scriptsize, minimum width=4.3cm, minimum height=0.52cm, align=center, outer sep=0pt},
+		body/.style={draw=isepblue, fill=white, text=black, font=\scriptsize, text width=4.06cm, align=left, inner sep=3.5pt, outer sep=0pt, anchor=north},
+		rel/.style={semithick, draw=isepblue}
+	]
+		% tokens_autenticacao
+		\node[hdr] (tok_h) at (0, 6.2) {\texttt{tokens\_autenticacao}};
+		\node[body] (tok_b) at (tok_h.south) {
+			\textbf{PK} \texttt{id} : INT (AI)\\
+			\textbf{FK} \texttt{utilizador\_id} : INT NN\\
+			\texttt{token} : VARCHAR(512) UQ\\
+			\texttt{usado} : BOOLEAN FALSE\\
+			\texttt{criado\_em} : TIMESTAMP\\
+			\texttt{expira\_em} : DATETIME NN
+		};
+
+		% utilizadores
+		\node[hdr] (util_h) at (0, 2.35) {\texttt{utilizadores}};
+		\node[body] (util_b) at (util_h.south) {
+			\textbf{PK} \texttt{id} : INT (AI)\\
+			\texttt{username} : VARCHAR(50) UQ\\
+			\texttt{nome} : VARCHAR(50)\\
+			\texttt{telefone} : VARCHAR(15)\\
+			\texttt{email} : VARCHAR(120)\\
+			\texttt{password\_hash} : VARCHAR(255)\\
+			\texttt{papel} : ENUM(UTILIZADOR,ADMIN)\\
+			\texttt{nivel} : TINYINT DEFAULT 1\\
+			\texttt{data\_registo} : TIMESTAMP\\
+			\texttt{estado} : VARCHAR(20) 'ATIVO'
+		};
+
+		% tarefas
+		\node[hdr] (tar_h) at (7.3, 4.4) {\texttt{tarefas}};
+		\node[body] (tar_b) at (tar_h.south) {
+			\textbf{PK} \texttt{id} : INT (AI)\\
+			\textbf{FK} \texttt{utilizador\_id} : INT NN\\
+			\textbf{FK} \texttt{categoria\_id} : INT NULL\\
+			\textbf{FK} \texttt{prioridade\_id} : INT NULL\\
+			\texttt{titulo} : VARCHAR(100) NN\\
+			\texttt{descricao} : TEXT\\
+			\texttt{concluida} : BOOLEAN FALSE\\
+			\texttt{criada\_em} : TIMESTAMP\\
+			\texttt{deadline} : TIMESTAMP NULL
+		};
+
+		% categorias
+		\node[hdr, minimum width=3.9cm] (cat_h) at (14.6, 5.7) {\texttt{categorias}};
+		\node[body, text width=3.66cm] (cat_b) at (cat_h.south) {
+			\textbf{PK} \texttt{id} : INT (AI)\\
+			\texttt{nome} : VARCHAR(50) NN\\
+			\texttt{descricao} : VARCHAR(255)
+		};
+
+		% prioridades
+		\node[hdr, minimum width=3.9cm] (pri_h) at (14.6, 2.1) {\texttt{prioridades}};
+		\node[body, text width=3.66cm] (pri_b) at (pri_h.south) {
+			\textbf{PK} \texttt{id} : INT (AI)\\
+			\texttt{nome} : VARCHAR(30) NN\\
+			\texttt{nivel} : TINYINT NN
+		};
+
+		% Relationships
+		\draw[rel] (util_h.north) -- node[left, pos=0.15, font=\tiny]{1} node[left, pos=0.85, font=\tiny]{0..N} node[right, pos=0.5, font=\tiny\itshape, text=isepblue]{ON DELETE CASCADE} (tok_b.south);
+		\draw[rel] (util_b.east) -- ++(0.65,0) |- node[above, pos=0.73, font=\tiny, fill=white, inner sep=1pt]{1 : 0..N (\textit{CASCADE})} (tar_b.west);
+		\draw[rel] (tar_b.east) ++(0,0.6) -- ++(0.75,0) |- node[above, pos=0.72, font=\tiny, fill=white, inner sep=1pt]{0..N : 0..1 (\textit{SET NULL})} (cat_b.west);
+		\draw[rel] (tar_b.east) ++(0,-0.6) -- ++(0.75,0) |- node[below, pos=0.72, font=\tiny, fill=white, inner sep=1pt]{0..N : 0..1 (\textit{SET NULL})} (pri_b.west);
+	\end{tikzpicture}%
+	}
+	\caption{Modelo relacional normalizado final correspondente a \texttt{DataBase/gestao\_tarefas.sql} (5 tabelas).}
+	\label{fig:modelo_er_final}
+\end{figure}
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Resumo das cinco tabelas do esquema físico \texttt{gestao\_de\_tarefas\_base\_dados}.}
+	\label{tab:dicionario_tabelas}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\begin{tabularx}{\textwidth}{L{2.8cm} C{0.9cm} L{4.1cm} Y}
+		\toprule
+		\tabhead{Tabela} & \tabhead{\gls{pk}} & \tabhead{\glspl{fk} e Política \texttt{ON DELETE}} & \tabhead{Finalidade no Sistema} \\
+		\midrule
+		\texttt{utilizadores} & \texttt{id} & --- & Contas, papéis (\texttt{ADMIN}/\texttt{UTILIZADOR}), \textit{hashes} e estado lógico (\texttt{ATIVO}/\texttt{INATIVO}). \\
+		\rowcolor{rowshade}
+		\texttt{tokens\_autenticacao} & \texttt{id} & \texttt{utilizador\_id} $\rightarrow$ \texttt{utilizadores(id)} (\texttt{CASCADE}) & Registo de \glspl{jwt}, revogação imediata (\texttt{usado}) e expiração (\texttt{expira\_em}). \\
+		\texttt{categorias} & \texttt{id} & --- & Classificação temática (\textit{Work}, \textit{Personal}, \textit{Finance}, \textit{Dates \& Events}). \\
+		\rowcolor{rowshade}
+		\texttt{prioridades} & \texttt{id} & --- & Níveis de urgência ordenáveis (\textit{High}=1, \textit{Medium}=2, \textit{Low}=3). \\
+		\texttt{tarefas} & \texttt{id} & \texttt{utilizador\_id} (\texttt{CASCADE}); \texttt{categoria\_id}, \texttt{prioridade\_id} (\texttt{SET NULL}) & Entidade central com título, descrição, estado e \textit{deadline}. \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\begin{lstlisting}[language=SQL, caption={Excerto \gls{ddl} real de \texttt{DataBase/gestao\_tarefas.sql} (\texttt{tarefas} e \texttt{tokens\_autenticacao}).}, label={lst:sql_schema}]
+CREATE TABLE tarefas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    utilizador_id INT NOT NULL, categoria_id INT NULL, prioridade_id INT NULL,
+    titulo VARCHAR(100) NOT NULL, descricao TEXT,
+    concluida BOOLEAN NOT NULL DEFAULT FALSE,
+    criada_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP, deadline TIMESTAMP NULL,
+    FOREIGN KEY (utilizador_id) REFERENCES utilizadores(id) ON DELETE CASCADE,
+    FOREIGN KEY (categoria_id) REFERENCES categorias(id) ON DELETE SET NULL,
+    FOREIGN KEY (prioridade_id) REFERENCES prioridades(id) ON DELETE SET NULL
+);
+CREATE TABLE tokens_autenticacao (
+    id INT AUTO_INCREMENT PRIMARY KEY, utilizador_id INT NOT NULL,
+    token VARCHAR(512) NOT NULL UNIQUE, usado BOOLEAN NOT NULL DEFAULT FALSE,
+    criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP, expira_em DATETIME NOT NULL,
+    FOREIGN KEY (utilizador_id) REFERENCES utilizadores(id) ON DELETE CASCADE
+);
+\end{lstlisting}
+
+\subsection{Implantação Física no \textit{MySQL} e Otimização da Camada JPA}
+
+Na fase de configuração local no \textit{MySQL~26.10}, superaram-se dois incidentes técnicos: (i) o \textbf{Erro \textit{MySQL} 3734} em chaves estrangeiras devido a tabelas residuais, resolvido mediante recriação limpa em \texttt{utf8mb4\_unicode\_ci}; e (ii) falhas de autenticação \texttt{caching\_sha2\_password} no conector \gls{jdbc}, sanadas ao restringir as permissões das chaves privadas \texttt{server-key.pem} e \texttt{private\_key.pem} para \texttt{0600} e ativar \gls{tls}/\gls{rsa} nativo. Em ambiente local manteve-se a conta dedicada \texttt{gestao-tarefas-api} (\gls{menor_privilegio}), e na nuvem \textit{Railway} as credenciais são injetadas dinamicamente por variáveis de ambiente.
+
+Na camada de acesso a dados \gls{orm}, as cinco entidades do pacote \texttt{.model} aplicam \texttt{FetchType.LAZY} nas associações \texttt{@ManyToOne}, \texttt{@JsonIgnore} em \texttt{passwordHash}, \texttt{ddl-auto=none} e \texttt{open-in-view=false}. Para evitar exceções \texttt{LazyInitializationException} e eliminar o problema clássico de consultas \textit{N+1} na listagem global de tarefas, os métodos de \texttt{TarefaRepository} foram anotados com \texttt{@EntityGraph(attributePaths = \{"utilizador", "categoria", "prioridade"\})} e os controladores de leitura protegidos com \texttt{@Transactional(readOnly = true)}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Front-end}
+\label{sec:frontend}
+
+A primeira camada (apresentação) integra duas aplicações cliente independentes que consomem o mesmo contrato \gls{json} autenticado por \texttt{Authorization: Bearer <JWT>}:
+\begin{itemize}
+	\item \textbf{Interface \textit{Web} Trilingue (\path{tarefas-api/src/main/resources/static/index.html}):} servida diretamente pelo \textit{Spring Boot} na raiz (\texttt{/}) com desenho responsivo em paleta azul institucional, adaptável a computador e telemóvel. Integra seletor de idioma em tempo real (\texttt{EN} por omissão, \texttt{PT} em Português de Portugal e \texttt{ES} em Espanhol da América Latina), secção de enquadramento técnico e glossário na página de autenticação, proteção anti-\gls{xss} (\texttt{escapeHtml}), cartões de resumo, formulário completo de criação e edição de tarefas, coluna de criador (\texttt{@username}) e filtro por criador no perfil \texttt{ADMIN}, agrupamento de tarefas idênticas (\texttt{$\times N$}, útil após baterias de testes), paginação de 15 linhas por página e controlo lógico de contas (\texttt{Ativar}/\texttt{Desativar}).
+	\item \textbf{Aplicação Cliente \textit{Desktop} \textit{JavaFX} (\path{Framework JavaFX/P_Tarefas/projeto1/webapp/tarefas/client/}):} composta por \texttt{JsonSimples.java} (analisador e serializador \gls{json} sem dependências externas), \texttt{Api.java} (cliente \texttt{java.net.http.HttpClient} \gls{stateless} com \textit{Bearer} \gls{jwt}, configurado por omissão para o \gls{url} de produção no \textit{Railway} e editável para \texttt{localhost:8080}) e \texttt{AppTarefas.java} (interface gráfica em \textit{OpenJFX} com separadores de \textit{login} e registo, cartões de resumo, tabela de tarefas com categoria, prioridade, prazo e coluna \texttt{Criador} para \texttt{ADMIN}, além de gestão lógica de contas). Todos os pedidos de rede executam em \textit{daemon threads} e atualizam a \textit{thread} gráfica de forma segura através de \texttt{Platform.runLater}.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Back-end}
+\label{sec:backend}
+
+A aplicação servidora \texttt{tarefas-api} (camada intermédia) substitui na íntegra os \textit{Servlets} legados por uma aplicação \textit{Spring Boot~4.2.0} composta por \textbf{32 classes Java} em \texttt{src/main/java} (comentadas linha a linha em inglês) e pelo teste de arranque \texttt{TarefasApiApplicationTests.java}. A Tabela~\ref{tab:inventario_backend} apresenta o inventário completo dos pacotes implementados.
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Inventário completo dos pacotes e 32 classes Java da aplicação servidora \texttt{tarefas-api}.}
+	\label{tab:inventario_backend}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\begin{tabularx}{\textwidth}{L{1.85cm} L{4.6cm} C{1.55cm} Y}
+		\toprule
+		\tabhead{Pacote} & \tabhead{Classes Implementadas} & \tabhead{Estado} & \tabhead{Responsabilidade} \\
+		\midrule
+		\textit{Raiz} & \texttt{TarefasApiApplication}, \texttt{ServletInitializer} & Concluído (2) & Arranque \textit{Spring Boot} e suporte \gls{war}/\textit{Tomcat~11}. \\
+		\rowcolor{rowshade}
+		\texttt{.model} & \texttt{Utilizador}, \texttt{Categoria}, \texttt{Prioridade}, \texttt{Tarefa}, \texttt{TokenAutenticacao} & Concluído (5) & Entidades \gls{jpa} mapeadas às 5 tabelas \textit{MySQL}. \\
+		\texttt{.repository} & 5 interfaces \texttt{JpaRepository} & Concluído (5) & Consultas derivadas e \texttt{@EntityGraph} anti-\textit{N+1}. \\
+		\rowcolor{rowshade}
+		\texttt{.config} & \texttt{SecurityProperties}, \texttt{SecurityConfig} & Concluído (2) & Propriedades \texttt{app.security.*}, cadeia \gls{rbac}, \gls{cors} e respostas \texttt{401}/\texttt{403} \gls{json} UTF-8. \\
+		\texttt{.security} & \texttt{PasswordSecurityService}, \texttt{JwtService}, \texttt{JwtAuthenticationFilter} & Concluído (3) & \gls{bcrypt} 12 + \gls{pbkdf2} legado; emissão e validação HS384 e verificação na BD. \\
+		\rowcolor{rowshade}
+		\texttt{.dto} & \texttt{LoginRequest}, \texttt{RegisterRequest}, \texttt{AuthResponse}, \texttt{CategoriaRequest}, \texttt{TarefaRequest}, \texttt{TarefaResponse}, \texttt{UtilizadorRequest}, \texttt{UtilizadorResponse} & Concluído (8) & \textit{Java Records} validados (\textit{Bean Validation}); \texttt{TarefaResponse} inclui \texttt{criador}. \\
+		\texttt{.controller} & \texttt{HealthController}, \texttt{AuthController}, \texttt{CategoriaController}, \texttt{PrioridadeController}, \texttt{TarefaController}, \texttt{UtilizadorController}, \texttt{RestExceptionHandler} & Concluído (7) & 14 \glspl{endpoint} \gls{rest} com rastreabilidade do criador, estado lógico de contas e tratamento uniforme de exceções. \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\subsection{Segurança Criptográfica e Retrocompatibilidade de Palavras-Passe}
+
+A Listagem~\ref{lst:password_service} apresenta a implementação de \texttt{PasswordSecurityService.java}, que cifra novos registos com \gls{bcrypt} (fator de custo~12)~\cite{Provos1999,OWASP_Password}, valida contas \gls{pbkdf2} legadas (\texttt{120000:sal:hash}) em tempo constante através de \texttt{MessageDigest.isEqual} e aciona a atualização automática para \gls{bcrypt} no primeiro \textit{login} bem-sucedido.
+
+\begin{lstlisting}[language=Java, basicstyle=\scriptsize\ttfamily, caption={Implementação de \texttt{PasswordSecurityService.java} (BCrypt 12 com migração transparente de PBKDF2).}, label={lst:password_service}]
+@Service
+public class PasswordSecurityService {
+    private final BCryptPasswordEncoder bcrypt;
+    public PasswordSecurityService(SecurityProperties properties) {
+        this.bcrypt = new BCryptPasswordEncoder(properties.getPassword().getEncoder().getStrength());
+    }
+    public String hash(String rawPassword) { return bcrypt.encode(rawPassword); }
+    public boolean verify(String rawPassword, String storedHash) {
+        if (rawPassword == null || storedHash == null) return false;
+        if (storedHash.startsWith("$2")) return bcrypt.matches(rawPassword, storedHash);
+        return verifyLegacyPbkdf2(rawPassword, storedHash);
+    }
+    public boolean needsUpgradeToBcrypt(String storedHash) {
+        return storedHash != null && !storedHash.startsWith("$2");
+    }
+    private boolean verifyLegacyPbkdf2(String password, String stored) {
+        try {
+            String[] p = stored.split(":");
+            if (p.length != 3) return false;
+            PBEKeySpec spec = new PBEKeySpec(password.toCharArray(),
+                    Base64.getDecoder().decode(p[1]), Integer.parseInt(p[0]), 256);
+            byte[] calc = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
+            return MessageDigest.isEqual(Base64.getDecoder().decode(p[2]), calc);
+        } catch (Exception e) { return false; }
+    }
+}
+\end{lstlisting}
+
+\subsection{Contrato Final da API REST (14 \textit{Endpoints} Ativos)}
+
+A Tabela~\ref{tab:contrato_api} documenta o contrato final dos 14 \glspl{endpoint} ativos em produção~\cite{RFC9110}, que reflete a remoção deliberada de operações \texttt{DELETE} físicas em favor da rastreabilidade do criador e da ativação ou desativação lógica de contas.
+
+\begin{table}[!htbp]
+	\centering
+	\caption{Contrato final dos 14 \glspl{endpoint} da API REST \texttt{tarefas-api} em produção.}
+	\label{tab:contrato_api}
+	\scriptsize
+	\setlength{\tabcolsep}{3.5pt}
+	\begin{tabularx}{\textwidth}{C{0.95cm} L{3.1cm} L{2.45cm} C{1.75cm} Y}
+		\toprule
+		\tabhead{Mét.} & \tabhead{\textit{Endpoint}} & \tabhead{Entrada (\gls{json})} & \tabhead{Códigos} & \tabhead{Comportamento e Autorização} \\
+		\midrule
+		\texttt{GET} & \texttt{/api/health} & --- & \texttt{200} & Público; devolve \texttt{\{"status":"UP"\}}. \\
+		\rowcolor{rowshade}
+		\texttt{POST} & \texttt{/api/auth/register} & \texttt{username}, \texttt{password}, \texttt{nome}, \texttt{email}, \texttt{telefone} & \texttt{201}, \texttt{400}, \texttt{409} & Público; cria \texttt{UTILIZADOR} com \gls{bcrypt} 12 e emite \gls{jwt}. \\
+		\texttt{POST} & \texttt{/api/auth/login} & \texttt{username}, \texttt{password} & \texttt{200}, \texttt{401} & Público; rejeita \texttt{INATIVO}, migra \gls{pbkdf2} e emite \gls{jwt} HS384. \\
+		\rowcolor{rowshade}
+		\texttt{POST} & \texttt{/api/auth/logout} & \texttt{Bearer} \gls{jwt} & \texttt{200}, \texttt{401} & Autenticado; define \texttt{usado = true} na BD. \\
+		\texttt{GET} & \texttt{/api/auth/me} & \texttt{Bearer} \gls{jwt} & \texttt{200}, \texttt{401} & Autenticado; devolve perfil sem \texttt{passwordHash}. \\
+		\rowcolor{rowshade}
+		\texttt{GET} & \texttt{/api/categorias}, \texttt{/prioridades} & --- & \texttt{200} & Público; listas de categorias e prioridades (nível 1--3). \\
+		\texttt{POST} & \texttt{/api/categorias} & \texttt{nome}, \texttt{descricao} & \texttt{201}, \texttt{400}, \texttt{403} & \texttt{ADMIN}; cria nova categoria temática. \\
+		\rowcolor{rowshade}
+		\texttt{GET} & \texttt{/api/tarefas} & \texttt{Bearer} \gls{jwt} & \texttt{200}, \texttt{401} & \texttt{ADMIN}: todas (com \texttt{criador}); \texttt{UTILIZADOR}: próprias. \\
+		\texttt{POST} & \texttt{/api/tarefas} & \texttt{titulo}, \texttt{descricao}, \texttt{categoriaId}, \texttt{prioridadeId}, \texttt{deadline} & \texttt{201}, \texttt{400}, \texttt{404} & Autenticado; cria tarefa associada ao utilizador do \gls{jwt}. \\
+		\rowcolor{rowshade}
+		\texttt{PUT} & \texttt{/api/tarefas/\{id\}} & Mesmos + \texttt{concluida} & \texttt{200}, \texttt{400}, \texttt{404} & \texttt{ADMIN}: qualquer; \texttt{UTILIZADOR}: apenas própria. \\
+		\texttt{GET} & \texttt{/api/utilizadores} & \texttt{Bearer} \gls{jwt} & \texttt{200}, \texttt{403} & \texttt{ADMIN}; lista contas registadas sem \textit{hashes}. \\
+		\rowcolor{rowshade}
+		\texttt{POST} & \texttt{/api/utilizadores} & \texttt{username}, \texttt{password}, \texttt{papel}, ... & \texttt{201}, \texttt{400}, \texttt{403}, \texttt{409} & \texttt{ADMIN}; cria conta \texttt{UTILIZADOR} ou \texttt{ADMIN}. \\
+		\texttt{PUT} & \texttt{/api/utilizadores/\{id\}/estado} & \texttt{\{"estado":"ATIVO"|"INATIVO"\}} & \texttt{200}, \texttt{400}, \texttt{403}, \texttt{404} & \texttt{ADMIN}; ativação ou desativação lógica (bloqueia autodesativação). \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Sumário}
+\label{sec:sumario_cap3}
+
+Este capítulo fundamentou a adoção de \textit{Spring Boot~4.2.0}, \textit{Docker} e \textit{Railway}, apresentou o modelo cliente/servidor organizado em três camadas e o ciclo completo de autenticação \gls{jwt} HS384 com revogação persistida, detalhou o modelo relacional normalizado em cinco tabelas (otimizado com \texttt{@EntityGraph}) e descreveu a implementação das aplicações cliente \textit{Web} trilingue e \textit{JavaFX} bem como das 32 classes e 14 \glspl{endpoint} da aplicação servidora. O capítulo seguinte documenta a validação experimental e a avaliação crítica do sistema em produção.
