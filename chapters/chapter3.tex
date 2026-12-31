@@ -152,7 +152,7 @@ A Figura~\ref{fig:modelo_er_final} apresenta o modelo relacional final correspon
 		\toprule
 		\tabhead{Tabela} & \tabhead{\gls{pk}} & \tabhead{\glspl{fk} e Política \texttt{ON DELETE}} & \tabhead{Finalidade no Sistema} \\
 		\midrule
-		\texttt{utilizadores} & \texttt{id} & --- & Contas, papéis (\texttt{ADMIN}/\texttt{UTILIZADOR}), \textit{hashes} e estado lógico (\texttt{ATIVO}/\texttt{INATIVO}). \\
+		\texttt{utilizadores} & \texttt{id} & --- & Contas, perfis (\texttt{ADMIN}/\texttt{UTILIZADOR}), \textit{hashes} e estado lógico (\texttt{ATIVO}/\texttt{INATIVO}). \\
 		\rowcolor{rowshade}
 		\texttt{tokens\_autenticacao} & \texttt{id} & \texttt{utilizador\_id} $\rightarrow$ \texttt{utilizadores(id)} (\texttt{CASCADE}) & Registo de \glspl{jwt}, revogação imediata (\texttt{usado}) e expiração (\texttt{expira\_em}). \\
 		\texttt{categorias} & \texttt{id} & --- & Classificação temática (\textit{Work}, \textit{Personal}, \textit{Finance}, \textit{Dates \& Events}). \\
