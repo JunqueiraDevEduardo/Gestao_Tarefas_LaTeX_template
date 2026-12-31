@@ -37,7 +37,7 @@ O Trabalho N.\textordmasculine~2 responde a estas limitações através da trans
 		3.\textordfeminine{} Camada (Armazenamento) & \gls{jdbc} direto e 2 tabelas & \textit{Spring Data \gls{jpa}}, \textit{Hibernate~7.4} (\texttt{@EntityGraph}), \textit{HikariCP} e 5 tabelas normalizadas \\
 		Segurança e Rastreabilidade & \textit{Cookie} \texttt{JSESSIONID}, \gls{pbkdf2} e eliminação física & \gls{jwt} (HS384) com revogação na BD, \gls{bcrypt} (custo~12), registo do criador e estado lógico (\texttt{ATIVO}/\texttt{INATIVO}) \\
 		\rowcolor{rowshade}
-		Implantação e Avaliação & \texttt{localhost}; 8 testes funcionais manuais & \textit{Docker} + \textit{Railway} \gls{https} 24/7; 16 casos funcionais, carga (1 a 1\,000 \glspl{vu}) e estudo \gls{sus} ($n=10$) \\
+		Implantação e Avaliação & \texttt{localhost}; 8 testes funcionais manuais & \textit{Docker} + \textit{Railway} \gls{https} 24/7; 16 casos funcionais, carga (1 a \num{1000} \glspl{vu}) e estudo \gls{sus} ($n=10$) \\
 		\bottomrule
 	\end{tabularx}
 \end{table}
@@ -105,7 +105,7 @@ A Tabela~\ref{tab:cronograma_t2} apresenta a distribuição temporal das ativida
 		M2 & 24--27 dez & Evolução da interface \textit{Web} trilingue (\texttt{EN}/\texttt{PT}/\texttt{ES}) e da aplicação cliente \textit{JavaFX} & Autenticação \textit{Bearer} \gls{jwt}, identificação do criador, estado lógico de contas e filtros \\
 		M3 & 28--29 dez & Contentorização \textit{Docker} \textit{multi-stage} e publicação 24/7 na nuvem \textit{Railway} & Serviço público \gls{https} estável ligado a \textit{MySQL} gerido, sem dependência local \\
 		\rowcolor{rowshade}
-		M4 & 30--31 dez & Campanha de testes funcionais, estabilidade e carga concorrente (\textit{Postman} + \textit{Railway}) & \num{100}\,\% de sucesso funcional (até \num{9941}, 100\,\% asserções) e carga 1--1\,000 \glspl{vu} com \SI{0,00}{\percent} de erro \\
+		M4 & 30--31 dez & Campanha de testes funcionais, estabilidade e carga concorrente (\textit{Postman} + \textit{Railway}) & \num{100}\,\% de sucesso funcional (até \num{9941}, 100\,\% asserções) e carga 1--\num{1000} \glspl{vu} com \SI{0,00}{\percent} de erro \\
 		M5 & 30 dez -- 01 jan & Recolha do estudo \gls{sus} ($n=10$), fecho do relatório, apresentação e \texttt{T2\_1251561.zip} & Documentação final consolidada, código comentado e trabalho pronto para submissão \\
 		\bottomrule
 	\end{tabularx}
@@ -120,6 +120,6 @@ O relatório encontra-se estruturado em cinco capítulos, precedidos pelo Resumo
 	\item O \textbf{Capítulo~\ref{chap:introducao}} enquadra a evolução do Trabalho N.\textordmasculine~1 para o Trabalho N.\textordmasculine~2, define os objetivos e documenta o planeamento executado.
 	\item O \textbf{Capítulo~\ref{chap:problema}} caracteriza o problema abordado, identifica os atores do sistema e especifica os requisitos funcionais, técnicos e de segurança.
 	\item O \textbf{Capítulo~\ref{chap:solucao}} fundamenta as opções tecnológicas e detalha o modelo cliente/servidor de três camadas, o modelo de dados normalizado, a aplicação servidora em \textit{Spring Boot}, as aplicações cliente \textit{Web}/\textit{JavaFX} e a implantação em nuvem.
-	\item O \textbf{Capítulo~\ref{chap:testes}} apresenta a validação funcional, os resultados de desempenho sequencial e carga concorrente (1 a 1\,000 \glspl{vu}), a telemetria \textit{Railway}, o estudo de usabilidade \gls{sus} e a respetiva discussão crítica.
+	\item O \textbf{Capítulo~\ref{chap:testes}} apresenta a validação funcional, os resultados de desempenho sequencial e carga concorrente (1 a \num{1000} \glspl{vu}), a telemetria \textit{Railway}, o estudo de usabilidade \gls{sus} e a respetiva discussão crítica.
 	\item O \textbf{Capítulo~\ref{chap:conclusao}} sintetiza os resultados alcançados, analisa as limitações observadas e indica perspetivas de desenvolvimento futuro.
 \end{itemize}
