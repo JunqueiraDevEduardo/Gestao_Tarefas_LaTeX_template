@@ -110,7 +110,19 @@
 	\hypersetup{pdfauthor=\authorname} 	% Sets the PDF author to your name
 }
 
-
+\sisetup{
+	output-decimal-marker = {,},
+	group-separator = {\,},
+	group-minimum-digits = 4,
+	per-mode = symbol,
+	range-phrase = { a },
+	range-units = single
+}
+\DeclareSIUnit{\byte}{B}
+\DeclareSIUnit{\req}{req}
+\DeclareSIUnit{\vcpu}{vCPU}
+\DeclareSIUnit{\MiB}{MiB}
+\DeclareSIUnit{\KiB}{KiB}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% user macros
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
