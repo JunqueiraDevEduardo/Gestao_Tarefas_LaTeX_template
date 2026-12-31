@@ -40,7 +40,7 @@ Em continuidade com os oito cenários funcionais do Trabalho N.\textordmasculine
 		TF10 & \texttt{UTIL.} & \texttt{GET /api/tarefas} & Listar tarefas próprias sem fugas de tarefas de outros utilizadores. & \texttt{200} & Validado \\
 		TF11 & \texttt{UTIL.} & \texttt{PUT /api/tarefas/\{id\}} & Editar própria (\texttt{200}) e tentar editar tarefa alheia (\texttt{404}). & \texttt{200}/\texttt{404} & Validado \\
 		\rowcolor{rowshade}
-		TF12 & \texttt{UTIL.} & \texttt{POST /api/categorias} & Tentar criar categoria com papel \texttt{UTILIZADOR}; bloqueio \gls{rbac}. & \texttt{403} & Validado \\
+		TF12 & \texttt{UTIL.} & \texttt{POST /api/categorias} & Tentar criar categoria com perfil \texttt{UTILIZADOR}; bloqueio \gls{rbac}. & \texttt{403} & Validado \\
 		TF13 & \texttt{ADMIN} & \texttt{GET /api/tarefas} & Listar todas as tarefas com campo \texttt{criador} (\texttt{@username}) e sem \texttt{DELETE}. & \texttt{200} & Validado \\
 		\rowcolor{rowshade}
 		TF14 & \texttt{ADMIN} & \texttt{PUT /utilizadores/}\newline\texttt{\{id\}/estado} & Alternar conta \texttt{ATIVO} $\leftrightarrow$ \texttt{INATIVO}; bloquear autodesativação (\texttt{400}). & \texttt{200}/\texttt{400} & Validado \\
