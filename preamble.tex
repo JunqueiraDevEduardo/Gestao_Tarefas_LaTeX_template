@@ -124,7 +124,19 @@
 \DeclareSIUnit{\MiB}{MiB}
 \DeclareSIUnit{\KiB}{KiB}
 
-
+\sisetup{
+	output-decimal-marker = {,},
+	group-separator = {\,},
+	group-minimum-digits = 4,
+	per-mode = symbol,
+	range-phrase = { a },
+	range-units = single
+}
+\DeclareSIUnit{\byte}{B}
+\DeclareSIUnit{\req}{req}
+\DeclareSIUnit{\vcpu}{vCPU}
+\DeclareSIUnit{\MiB}{MiB}
+\DeclareSIUnit{\KiB}{KiB}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% user macros
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
