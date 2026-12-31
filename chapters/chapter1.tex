@@ -11,7 +11,7 @@ O presente relatório descreve a conceção, implementação e avaliação de um
 \section{Contextualização}
 \label{sec:contextualizacao}
 
-No desenvolvimento de aplicações distribuídas, a organização em camadas bem delimitadas deixou de ser apenas uma boa prática académica para se tornar um requisito básico de qualidade e manutenção~\cite{Fowler2002}. A \gls{arquitetura_tres_camadas} — separando a apresentação, a lógica aplicacional e a persistência de dados — permite que diferentes clientes evoluam de forma independente, ao mesmo tempo que concentra num único servidor as regras de negócio, a autenticação e a integridade da informação.
+No desenvolvimento de aplicações distribuídas, a organização em camadas é um requisito básico de qualidade e manutenção destas aplicações~\cite{Fowler2002}. A \gls{arquitetura_tres_camadas} — separando a apresentação, a lógica aplicacional e a persistência de dados — permite que diferentes clientes evoluam de forma independente, ao mesmo tempo que concentra num único servidor as regras de negócio, a autenticação e a integridade da informação.
 
 Para interligar estes clientes a um serviço remoto, o estilo arquitetural \gls{rest}, proposto por Fielding~\cite{Fielding2000}, afirma-se como solução padrão na engenharia de serviços modernos. Numa \gls{api_rest}, cada entidade do domínio é exposta como um recurso identificável por \gls{uri}, manipulado segundo a semântica do protocolo \gls{http}~\cite{RFC9110} e serializado em \gls{json}~\cite{RFC8259}. Ao eliminar o estado de sessão residente no servidor (\gls{stateless}), facilita-se tanto a escalabilidade como a coexistência de clientes distintos — navegadores \textit{Web}, aplicações \textit{desktop} e ferramentas de validação automatizada~\cite{Richardson2013}.
 
