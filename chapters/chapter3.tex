@@ -46,7 +46,7 @@ O desenvolvimento decorreu num \textit{MacBook Air M2} (\textit{macOS Apple Sili
 	\setlength{\tabcolsep}{4pt}
 	\begin{tabularx}{\textwidth}{L{2.9cm} L{3.6cm} Y}
 		\toprule
-		\tabhead{Camada / Domínio} & \tabhead{Tecnologia e Versão} & \tabhead{Papel no Sistema} \\
+		\tabhead{Camada / Domínio} & \tabhead{Tecnologia e Versão} & \tabhead{Perfil no Sistema} \\
 		\midrule
 		Linguagem / \gls{jdk} & Java~25 (\texttt{pom.xml} / \textit{Temurin~25}) & Compilação e execução da aplicação servidora e do cliente \textit{JavaFX}. \\
 		\rowcolor{rowshade}
@@ -307,7 +307,7 @@ A Tabela~\ref{tab:contrato_api} documenta o contrato final dos \num{14} \glspl{e
 		\texttt{PUT} & \texttt{/api/tarefas/\{id\}} & Mesmos + \texttt{concluida} & \texttt{200}, \texttt{400}, \texttt{404} & \texttt{ADMIN}: qualquer; \texttt{UTILIZADOR}: apenas própria. \\
 		\texttt{GET} & \texttt{/api/utilizadores} & \texttt{Bearer} \gls{jwt} & \texttt{200}, \texttt{403} & \texttt{ADMIN}; lista contas registadas sem \textit{hashes}. \\
 		\rowcolor{rowshade}
-		\texttt{POST} & \texttt{/api/utilizadores} & \texttt{username}, \texttt{password}, \texttt{papel}, ... & \texttt{201}, \texttt{400}, \texttt{403}, \texttt{409} & \texttt{ADMIN}; cria conta \texttt{UTILIZADOR} ou \texttt{ADMIN}. \\
+		\texttt{POST} & \texttt{/api/utilizadores} & \texttt{username}, \texttt{password}, \texttt{perfil}, ... & \texttt{201}, \texttt{400}, \texttt{403}, \texttt{409} & \texttt{ADMIN}; cria conta \texttt{UTILIZADOR} ou \texttt{ADMIN}. \\
 		\texttt{PUT} & \texttt{/api/utilizadores/}\newline\texttt{\{id\}/estado} & \texttt{\{"estado":}\newline\texttt{"ATIVO"|"INATIVO"\}} & \texttt{200}, \texttt{400}, \texttt{403}, \texttt{404} & \texttt{ADMIN}; ativação ou desativação lógica (bloqueia autodesativação). \\
 		\bottomrule
 	\end{tabularx}
