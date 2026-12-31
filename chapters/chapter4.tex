@@ -5,13 +5,13 @@
 \chapter{Testes e Avaliação}
 \label{chap:testes}
 
-A validação experimental do sistema seguiu o plano definido na \gls{uc} de \gls{rinte} (aula de 16/12/2026) e estruturou-se em quatro vertentes: testes funcionais e de segurança (Secção~\ref{sec:testes_funcionais}), desempenho sequencial, carga concorrente e telemetria na nuvem (Secção~\ref{sec:testes_desempenho}), estudo público de usabilidade \gls{sus} com \num{10} participantes (Secção~\ref{sec:testes_usabilidade}) e discussão crítica (Secção~\ref{sec:discussao}). Todos os ensaios previstos, da carga concorrente até \num{1000} \glspl{vu} ao estudo de usabilidade ($n = 10$), foram concluídos sobre a instância em produção.
+A validação experimental do sistema seguiu o plano definido na \gls{uc} de \gls{rinte} (aula de 16/12/2026) e estruturou-se em quatro vertentes: testes funcionais e de segurança (Secção~\ref{sec:testes_funcionais}), desempenho sequencial, carga concorrente e telemetria na nuvem (Secção~\ref{sec:testes_desempenho}), estudo público de usabilidade \gls{sus} com \num{10} participantes (Secção~\ref{sec:testes_usabilidade}) e discussão crítica (Secção~\ref{sec:discussao}). Todos os ensaios previstos, da carga concorrente até \num{1000} \glspl{vu} ao estudo de usabilidade ($n = 10$), foram concluídos sobre a instância no servidor público.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Funcionais}
 \label{sec:testes_funcionais}
 
-Em continuidade com os oito cenários funcionais do Trabalho N.\textordmasculine~1~\cite{Junqueira2026T1}, a Tabela~\ref{tab:testes_funcionais} consolida os dezasseis cenários (\texttt{TF01}--\texttt{TF16}) validados sobre a \gls{api_rest} \textit{Spring Boot~4.2.0} em produção (\textit{Railway}), que abrangem o ciclo \gls{crud} sem remoção definitiva, validação de entrada, migração \gls{pbkdf2}$\rightarrow$\gls{bcrypt}, rastreabilidade do criador, ativação ou desativação lógica de contas, \gls{rbac} e invalidação \gls{jwt}.
+Em continuidade com os oito cenários funcionais do Trabalho N.\textordmasculine~1~\cite{Junqueira2026T1}, a Tabela~\ref{tab:testes_funcionais} consolida os dezasseis cenários (\texttt{TF01}--\texttt{TF16}) validados sobre a \gls{api_rest} \textit{Spring Boot~4.2.0} no servidor público (\textit{Railway}), que abrangem o ciclo \gls{crud} sem remoção definitiva, validação de entrada, migração \gls{pbkdf2}$\rightarrow$\gls{bcrypt}, rastreabilidade do criador, ativação ou desativação lógica de contas, \gls{rbac} e invalidação \gls{jwt}.
 
 \begin{table}[H]
 	\centering
@@ -55,7 +55,7 @@ Em continuidade com os oito cenários funcionais do Trabalho N.\textordmasculine
 \section{Desempenho e Carga}
 \label{sec:testes_desempenho}
 
-Os ensaios quantitativos de desempenho e carga decorreram a 31 de dezembro de 2026 diretamente sobre a instância pública em produção (\url{https://gestao-de-tarefas-rest-api-production.up.railway.app}), o que elimina o viés da rede local (\texttt{localhost}). A campanha avaliou tanto a aplicação servidora (\gls{api_rest} \textit{Spring Boot~4.2.0} e servidor \textit{MySQL}) como o \textit{front-end} (interface \textit{Web} estática em \texttt{GET /}), com recurso ao \textit{Postman Collection Runner} (\textit{Functional} e \textit{Performance Local Run})~\cite{PostmanPerfDocs} e à telemetria do painel \textit{Railway Observability}.
+Os ensaios quantitativos de desempenho e carga decorreram a 31 de dezembro de 2026 diretamente sobre a instância pública no servidor público (\url{https://gestao-de-tarefas-rest-api-production.up.railway.app}), o que elimina o viés da rede local (\texttt{localhost}). A campanha avaliou tanto a aplicação servidora (\gls{api_rest} \textit{Spring Boot~4.2.0} e servidor \textit{MySQL}) como o \textit{front-end} (interface \textit{Web} estática em \texttt{GET /}), com recurso ao \textit{Postman Collection Runner} (\textit{Functional} e \textit{Performance Local Run})~\cite{PostmanPerfDocs} e à telemetria do painel \textit{Railway Observability}.
 
 \subsection{Métricas Formais e Observações Preliminares}
 
