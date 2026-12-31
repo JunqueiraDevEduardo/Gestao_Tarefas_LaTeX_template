@@ -1,0 +1,127 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Capítulo 1 — Introdução
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Introdução}
+\label{chap:introducao}
+
+No âmbito da \gls{uc} de \gls{rinte} do \gls{meec} (área de especialização em Automação e Sistemas, \gls{dee} do \gls{isep}), concebeu-se, implementou-se e avaliou-se um sistema distribuído de Gestão de Tarefas. Nas secções seguintes enquadra-se a evolução do Trabalho N.\textordmasculine~1 para o Trabalho N.\textordmasculine~2 (Secção~\ref{sec:contextualizacao}), definem-se os objetivos alcançados (Secção~\ref{sec:objetivos}), apresenta-se o planeamento seguido ao longo de nove semanas (Secção~\ref{sec:planeamento}) e descreve-se a estrutura do documento (Secção~\ref{sec:organizacao}).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Contextualização}
+\label{sec:contextualizacao}
+
+No desenvolvimento de aplicações distribuídas, a organização segundo o modelo cliente/servidor em três camadas constitui uma base essencial de modularidade e manutenção~\cite{Fowler2002}. A \gls{arquitetura_tres_camadas} separa física e organizacionalmente as funções de apresentação (aplicação cliente, na primeira camada), de processamento (aplicação servidora, na camada intermédia, onde reside a lógica da aplicação) e de armazenamento de informação (servidor de bases de dados, na terceira camada). Esta separação impõe níveis de acesso estritos: a primeira camada comunica apenas com a segunda e só a camada intermédia interage com o servidor de bases de dados. Deste modo, torna-se possível evoluir clientes distintos de forma independente e concentrar na camada intermédia a autenticação, o controlo de acesso e a integridade da informação.
+
+Na comunicação entre clientes heterogéneos e a camada intermédia, as aplicações \textit{Web} clássicas evoluíram para serviços \textit{Web} baseados no estilo arquitetural \gls{rest}, proposto por Fielding~\cite{Fielding2000}. Ao contrário das aplicações \textit{Web} tradicionais que devolvem páginas \gls{html} apenas para navegadores, uma \gls{api_rest} centra a interação em recursos endereçados por \gls{uri}, manipulados pelas operações padrão do protocolo \gls{http}~\cite{RFC9110} (\texttt{GET}, \texttt{POST}, \texttt{PUT} e \texttt{DELETE}) e representados em \gls{json}~\cite{RFC8259}. Como o servidor não retém estado de sessão (\gls{stateless}), diferentes aplicações cliente, como uma aplicação \textit{desktop} em \textit{JavaFX}, um navegador \textit{Web} ou ferramentas de teste automáticas, podem interoperar sobre o mesmo serviço~\cite{Richardson2013}.
+
+Este trabalho dá continuidade direta ao Trabalho N.\textordmasculine~1 da mesma \gls{uc}~\cite{Junqueira2026T1}, dedicado ao estudo da tecnologia \textit{JavaFX} (\textit{OpenJFX})~\cite{OpenJFXDocs,Pereira2020}. Nessa primeira fase construiu-se um protótipo com uma aplicação cliente \textit{desktop} em \textit{JavaFX}, uma página \textit{Web} simples, vários \textit{Jakarta Servlets} manuais em \textit{Apache Tomcat~11} e uma base de dados \textit{MySQL} com duas tabelas (\texttt{utilizadores} e \texttt{tarefas}). Embora útil como prova de conceito, esse protótipo apresentava limitações claras: as tarefas não incluíam descrições, categorias, prioridades nem prazos; a autenticação dependia de \textit{cookies} de sessão (\texttt{JSESSIONID}) sem registo de revogação em base de dados; a serialização \gls{json} e o acesso \gls{jdbc} eram escritos manualmente; e a validação reduziu-se a oito testes funcionais locais.
+
+O Trabalho N.\textordmasculine~2 supera essas limitações ao substituir os \textit{Servlets} manuais por um serviço \textit{Web} \gls{rest} estruturado e disponível em permanência. Na camada intermédia, migrou-se a aplicação servidora para \textit{Spring Boot~4.2.0}~\cite{SpringBootDocs}. Na terceira camada, normalizou-se o esquema \textit{MySQL} para cinco tabelas. Em termos de segurança, adotou-se autenticação \gls{stateless} com \gls{jwt_term} (HS384)~\cite{RFC7519} associada a revogação imediata na base de dados, bem como cifragem \gls{bcrypt}~\cite{Provos1999} retrocompatível com os \textit{hashes} \gls{pbkdf2_term}~\cite{RFC8018} herdados da versão anterior. Acrescentaram-se ainda mecanismos de rastreabilidade sem eliminação física (registo do criador em cada tarefa e ativação ou desativação lógica de contas), evoluiu-se a interface \textit{Web} para suporte trilingue (\texttt{EN}/\texttt{PT}/\texttt{ES}) a par da adaptação do cliente \textit{JavaFX}, e contentorizou-se o serviço em \textit{Docker} para operação 24/7 por \gls{https} na plataforma \textit{Railway}. A Tabela~\ref{tab:comparacao_t1_t2} resume esta evolução.
+
+\begin{table}[H]
+	\centering
+	\caption{Evolução técnica do sistema entre o Trabalho N.\textordmasculine~1 e o Trabalho N.\textordmasculine~2.}
+	\label{tab:comparacao_t1_t2}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\begin{tabularx}{\textwidth}{L{2.9cm} Y Y}
+		\toprule
+		\tabhead{Dimensão} & \tabhead{Trabalho N.\textordmasculine~1 (\textit{JavaFX})} & \tabhead{Trabalho N.\textordmasculine~2 (\textit{API REST Spring Boot})} \\
+		\midrule
+		1.\textordfeminine{} Camada (Apresentação) & Aplicação cliente \textit{JavaFX} + página \textit{Web} simples (título e estado) & Interface \textit{Web} trilingue (\texttt{EN}/\texttt{PT}/\texttt{ES}) com filtros, agrupamento e paginação + cliente \textit{JavaFX} (\textit{Bearer} \gls{jwt}) \\
+		\rowcolor{rowshade}
+		2.\textordfeminine{} Camada (Aplicação Servidora) & \textit{Jakarta Servlets} manuais em \textit{Tomcat~11} & \textit{Spring Boot~4.2.0} (Java~25, Maven, \gls{war}, \textit{Tomcat~11}, \num{32} classes Java, \num{14} \glspl{endpoint}) \\
+		Representação \gls{json} e Validação & Construção manual (\texttt{Json.java}) & Serialização automática (\textit{Jackson}), \num{8} \glspl{dto} (\textit{Records}) e \textit{Bean Validation} \\
+		\rowcolor{rowshade}
+		3.\textordfeminine{} Camada (Armazenamento) & \gls{jdbc} direto e \num{2} tabelas & \textit{Spring Data \gls{jpa}}, \textit{Hibernate~7.4} (\texttt{@EntityGraph}), \textit{HikariCP} e \num{5} tabelas normalizadas \\
+		Segurança e Rastreabilidade & \textit{Cookie} \texttt{JSESSIONID}, \gls{pbkdf2} e eliminação física & \gls{jwt} (HS384) com revogação na BD, \gls{bcrypt} (custo~12), registo do criador e estado lógico (\texttt{ATIVO}/\texttt{INATIVO}) \\
+		\rowcolor{rowshade}
+		Implantação e Avaliação & \texttt{localhost}; \num{8} testes funcionais manuais & \textit{Docker} + \textit{Railway} \gls{https} 24/7; \num{16} casos funcionais, carga (\num{1} a \num{1000} \glspl{vu}) e estudo \gls{sus} ($n=10$) \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Objetivos}
+\label{sec:objetivos}
+
+O objetivo geral consiste em conceber, implementar, publicar em produção e avaliar experimentalmente uma \gls{api_rest} segura, modular e escalável para Gestão de Tarefas, inserida numa \gls{arquitetura_tres_camadas}. Em concreto, definiram-se cinco objetivos específicos:
+\begin{enumerate}
+	\item Normalizar o modelo relacional da terceira camada em cinco tabelas \textit{MySQL} (\texttt{utilizadores}, \texttt{categorias}, \texttt{prioridades}, \texttt{tarefas} e \texttt{tokens\_autenticacao}) com \gls{integridade_referencial} e acesso segundo o \gls{menor_privilegio}, sem alterações posteriores ao esquema físico.
+	\item Desenvolver a aplicação servidora \gls{rest} em \textit{Spring Boot~4.2.0}, fundamentar a sua escolha face a \textit{Apache Axis2} e \textit{Jersey}, garantir o empacotamento \gls{war} compatível com \textit{Tomcat~11}, organizar o código por pacotes funcionais e evitar consultas do tipo \textit{N+1}.
+	\item Reforçar a segurança e a rastreabilidade através de autenticação \gls{stateless} com \gls{jwt} (HS384) e revogação persistida em base de dados, cifragem \gls{bcrypt} (custo~12) com migração transparente de contas \gls{pbkdf2} legadas, \gls{rbac_term} (\texttt{ADMIN} e \texttt{UTILIZADOR}), visibilidade do criador de cada tarefa e ativação ou desativação lógica de contas sem eliminação física.
+	\item Manter as aplicações cliente desacopladas na primeira camada (interface \textit{Web} responsiva trilingue e cliente \textit{desktop} \textit{JavaFX}) sobre o mesmo contrato \gls{json}/\gls{jwt}, contentorizar o serviço em \textit{Docker} e assegurar disponibilidade 24/7 por \gls{https} na plataforma \textit{Railway}.
+	\item Validar experimentalmente funcionalidade, desempenho, carga e usabilidade através de testes automatizados no \textit{Postman}~\cite{PostmanPerfDocs}, ensaios sequenciais e concorrentes (\num{1}, \num{10}, \num{100} e \num{1000} \glspl{vu}) correlacionados com a telemetria da nuvem e um estudo público de \gls{usabilidade} \gls{sus} com \num{10} participantes.
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Planeamento}
+\label{sec:planeamento}
+
+O trabalho decorreu ao longo de nove semanas, entre 2 de novembro de 2026 e 1 de janeiro de 2027, até à entrega final de \texttt{T2\_1251561.zip}. Seguiu-se uma abordagem incremental: começou-se pela pesquisa bibliográfica e revisão do Modelo \gls{er} em aula, avançou-se para a configuração segura do servidor de bases de dados e do núcleo \textit{Spring Boot}, implementou-se a autenticação \gls{jwt}, os controladores \gls{rest} e os clientes gráficos, e concluiu-se com a publicação em \textit{Docker}/\textit{Railway} e os ensaios experimentais.
+
+A Tabela~\ref{tab:cronograma_t2} sintetiza a distribuição semanal das atividades (\textbf{1}: semana ativa; \textbf{0}: sem alocação), enquanto a Tabela~\ref{tab:marcos_conclusao} detalha os marcos concluídos nas duas semanas finais.
+
+\begin{table}[H]
+	\centering
+	\caption{Cronograma global executado no Trabalho N.\textordmasculine~2 (9 semanas, 2/11/2026 a 1/1/2027).}
+	\label{tab:cronograma_t2}
+	\scriptsize
+	\renewcommand{\arraystretch}{1.35}
+	\setlength{\tabcolsep}{3pt}
+	\begin{tabularx}{\textwidth}{Y *{9}{C{0.74cm}}}
+		\toprule
+		\tabhead{Fases / Atividades} & \tabhead{S1} & \tabhead{S2} & \tabhead{S3} & \tabhead{S4} & \tabhead{S5} & \tabhead{S6} & \tabhead{S7} & \tabhead{S8} & \tabhead{S9} \\
+		 & 2/11 & 9/11 & 16/11 & 23/11 & 30/11 & 7/12 & 14/12 & 21/12 & 28/12 \\
+		\midrule
+		Pesquisa científica (\textit{b-on}, \gls{rest}, \textit{Spring Boot}, \gls{jpa}, \gls{jwt}, \gls{sus}) & \gantton & \gantton & \gantton & \gantton & \gantton & \gantton & \gantton & \ganttoff & \ganttoff \\
+		\addlinespace[4pt]
+		Especificação, Modelo \gls{er} (5 tabelas) e Diagramas & \gantton & \gantton & \gantton & \ganttoff & \gantton & \ganttoff & \ganttoff & \ganttoff & \ganttoff \\
+		\addlinespace[4pt]
+		Base de Dados \textit{MySQL}, \gls{tls}/\gls{rsa}, Túnel \textit{ngrok} e \textit{Docker}/\textit{Railway} & \ganttoff & \gantton & \gantton & \gantton & \gantton & \gantton & \ganttoff & \gantton & \gantton \\
+		\addlinespace[4pt]
+		Núcleo da Aplicação Servidora (\texttt{.model}, \texttt{.repository}, \gls{bcrypt}) & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \gantton & \gantton & \ganttoff & \ganttoff \\
+		\addlinespace[4pt]
+		\gls{jwt} HS384, \texttt{.dto}, \texttt{.controller}, Rastreabilidade e Clientes \textit{JavaFX}/\textit{Web} & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \gantton & \gantton \\
+		\addlinespace[4pt]
+		Validação Funcional, Carga (\num{1} a \num{1000} \glspl{vu}) e Estudo \gls{sus} & \ganttoff & \ganttoff & \ganttoff & \gantton & \gantton & \ganttoff & \ganttoff & \gantton & \gantton \\
+		\addlinespace[4pt]
+		Relatório \LaTeX{}, Apresentação e trabalho \texttt{T2\_1251561.zip} & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \gantton & \gantton \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\caption{Marcos técnicos executados na fase final de integração, publicação e validação (Semanas~8 e~9).}
+	\label{tab:marcos_conclusao}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\begin{tabularx}{\textwidth}{C{0.95cm} C{1.75cm} L{4.25cm} Y}
+		\toprule
+		\tabhead{Marco} & \tabhead{Período} & \tabhead{Atividade Realizada} & \tabhead{Resultado Obtido} \\
+		\midrule
+		M1 & 21--23 dez & Conclusão da camada \gls{jwt} HS384, \texttt{SecurityConfig}, \num{8} \glspl{dto} e \num{6} controladores \gls{rest} & \num{14} \glspl{endpoint} operacionais com \gls{rbac}, revogação na BD e respostas \gls{json} UTF-8 \\
+		\rowcolor{rowshade}
+		M2 & 24--27 dez & Evolução da interface \textit{Web} trilingue (\texttt{EN}/\texttt{PT}/\texttt{ES}) e da aplicação cliente \textit{JavaFX} & Autenticação \textit{Bearer} \gls{jwt}, identificação do criador, estado lógico de contas e filtros \\
+		M3 & 28--29 dez & Contentorização \textit{Docker} \textit{multi-stage} e publicação 24/7 na nuvem \textit{Railway} & Serviço público \gls{https} estável ligado a \textit{MySQL} gerido, sem dependência local \\
+		\rowcolor{rowshade}
+		M4 & 30--31 dez & Campanha de testes funcionais, estabilidade e carga concorrente (\textit{Postman} + \textit{Railway}) & \SI{100}{\percent} de sucesso funcional (até \num{9941} asserções) e carga \num{1}--\num{1000} \glspl{vu} com \SI{0,00}{\percent} de erro \\
+		M5 & 29--31 dez & Conclusão do estudo \gls{sus} ($n=10$), relatório final, apresentação e \texttt{T2\_1251561.zip} & Pontuação \gls{sus} média \num{81,50} (\textit{Bom}); documentação e código finalizados \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Organização do Documento}
+\label{sec:organizacao}
+
+Além dos elementos pré-textuais (Resumo, \textit{Abstract}, índices, Glossário e Lista de Acrónimos) e da Bibliografia final, o relatório divide-se em cinco capítulos:
+\begin{itemize}
+	\item O Capítulo~\ref{chap:introducao} enquadra a evolução do Trabalho N.\textordmasculine~1 para o Trabalho N.\textordmasculine~2, define os objetivos e resume o planeamento executado.
+	\item O Capítulo~\ref{chap:problema} caracteriza o problema abordado, identifica os atores e especifica os requisitos funcionais, técnicos e de segurança.
+	\item O Capítulo~\ref{chap:solucao} justifica as escolhas tecnológicas e documenta a arquitetura em três camadas, o modelo de dados normalizado, a aplicação servidora em \textit{Spring Boot}, as aplicações cliente \textit{Web}/\textit{JavaFX} e a publicação em nuvem.
+	\item O Capítulo~\ref{chap:testes} apresenta os resultados da validação funcional, dos testes de desempenho sequencial e carga concorrente (\num{1} a \num{1000} \glspl{vu}), da telemetria \textit{Railway} e do estudo de usabilidade \gls{sus}, seguidos de uma discussão crítica.
+	\item O Capítulo~\ref{chap:conclusao} reúne as conclusões principais, analisa as limitações encontradas e propõe melhorias futuras.
+\end{itemize}
