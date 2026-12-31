@@ -60,16 +60,6 @@ Em conformidade com o protocolo definido em aula (16/12/2026), a avaliação qua
 \subsection{Métricas Formais e Observações Preliminares}
 
 Para cada ensaio avaliam-se a \gls{latencia} média $\mu$, o desvio-padrão amostral $\sigma$, o volume de resposta em \textit{bytes} (\si{\byte}), o débito $\lambda$ (\gls{throughput}), os \glspl{percentil_latencia} ($P_{50}$, $P_{95}$ e $P_{99}$) e a taxa de erro $E$:
-\begin{equation}
-	\mu = \frac{1}{N} \sum_{i=1}^{N} L_i \; [\si{\milli\second}],
-	\;
-	\sigma = \sqrt{\frac{1}{N-1}\sum_{i=1}^{N}(L_i - \mu)^2} \; [\si{\milli\second}],
-	\;
-	\lambda = \frac{N_{\text{ok}}}{T} \; [\si{\req\per\second}],
-	\;
-	E = \frac{N_{\text{err}}}{N_{\text{tot}}} \times \SI{100}{\percent}
-	\label{eq:metricas_desempenho}
-\end{equation}
 
 Nos ensaios preliminares da fase de validação local com \textit{ngrok} (v3.39.13), observou-se uma latência base do túnel de \SI{45}{\milli\second} e tempos de resposta entre \SI{580}{\milli\second} e \SI{1550}{\milli\second} em \texttt{GET /tarefas/}. A migração definitiva para \textit{Docker} e \textit{Railway} removeu a camada de túnel local e viabilizou a execução contínua dos ensaios experimentais apresentados nas subsecções seguintes.
 
