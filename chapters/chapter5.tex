@@ -1,0 +1,43 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Capítulo 5 — Conclusão
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Conclusão}
+\label{chap:conclusao}
+
+Com a implementação concluída, a plataforma publicada em produção e a campanha experimental encerrada, apresenta-se o balanço final do Trabalho N.\textordmasculine~2 de \gls{rinte}. A Secção~\ref{sec:sumario_resultados} resume os resultados atingidos, a Secção~\ref{sec:limitacoes} analisa as limitações encontradas e a Secção~\ref{sec:desenvolvimento_futuro} propõe melhorias para iterações futuras.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Sumário dos Resultados}
+\label{sec:sumario_resultados}
+
+O projeto concretizou a transição do protótipo inicial em \textit{Jakarta Servlets} e duas tabelas para um serviço \textit{Web} \gls{rest} completo em produção, organizado segundo uma \gls{arquitetura_tres_camadas} centrada em \textit{Spring Boot~4.2.0}. Os principais resultados distribuem-se por quatro planos:
+\begin{itemize}
+	\item Na terceira camada, consolidou-se o esquema relacional normalizado de \num{5} tabelas (\texttt{utilizadores}, \texttt{categorias}, \texttt{prioridades}, \texttt{tarefas} e \texttt{tokens\_autenticacao}) em \path{DataBase/gestao_tarefas.sql}. O esquema físico manteve-se estável sem alterações \gls{ddl} posteriores e com acesso regido pelo \gls{menor_privilegio}.
+	\item Na camada intermédia, desenvolveu-se a aplicação servidora em \textit{Spring Boot~4.2.0} com \num{32} classes Java comentadas em inglês, empacotamento \gls{war} compatível com \textit{Apache Tomcat~11}, \num{14} \glspl{endpoint} \gls{rest} e \num{8} \glspl{dto} (\textit{Java Records}). Incorporou-se autenticação \gls{stateless} \gls{jwt} HS384 com revogação na base de dados, cifragem \gls{bcrypt} (custo~12) com migração transparente de \gls{pbkdf2}, registo do criador em cada tarefa (\texttt{criador}), ativação ou desativação lógica de contas (\texttt{ATIVO}/\texttt{INATIVO}) sem eliminação física e consultas otimizadas com \texttt{@EntityGraph}.
+	\item Na primeira camada e na operação em nuvem, disponibilizaram-se duas aplicações cliente desacopladas sobre o mesmo contrato \gls{json}/\gls{jwt}: uma interface \textit{Web} responsiva e trilingue (\texttt{EN}/\texttt{PT}/\texttt{ES}) e a aplicação cliente \textit{desktop} \textit{JavaFX}. A contentorização \textit{Docker} \textit{multi-stage} permitiu publicar o serviço em permanência por \gls{https} na plataforma \textit{Railway} (\url{https://gestao-de-tarefas-rest-api-production.up.railway.app}).
+	\item Na validação experimental, confirmou-se \SI{0,00}{\percent} de falhas nos testes funcionais e de segurança no \textit{Postman} (\num{22}/\num{22}, \num{220}/\num{220}, \num{2200}/\num{2200} e \num{9941}/\num{9941} asserções) e nos \num{1000} pedidos sequenciais ao \textit{front-end} (\SI{262}{\milli\second} médios). Sob carga concorrente de \num{1} a \num{1000} \glspl{vu} durante \SI{1}{\minute}, o sistema manteve \SI{0,00}{\percent} de erros, com débitos de \SI{112,28}{\req\per\second} na aplicação servidora, \SI{432,00}{\req\per\second} no \textit{front-end} e pico de \SI{466}{\req\per\second} no \textit{proxy} \textit{Railway}, sem registos de erro. No estudo de \gls{usabilidade} \gls{sus} ($n = 10$), obteve-se a pontuação média de \num{81,50} ($\sigma = \num{17,53}$, mediana \num{85,00} e intervalo de confiança a \SI{95}{\percent} de $[\num{68,96}; \num{94,04}]$), correspondente à classificação \textit{Bom} na escala de Bangor \textit{et al.}~\cite{Bangor2008}.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Limitações}
+\label{sec:limitacoes}
+
+A análise técnica e os comentários qualitativos recolhidos junto dos participantes do estudo \gls{sus} identificaram cinco limitações na versão atual:
+\begin{enumerate}
+	\item O \gls{endpoint} \texttt{GET /api/tarefas} ainda não aplica paginação do lado do servidor. Para volumes elevados ($> \num{1e4}$ tarefas), a devolução integral da lista sobrecarrega memória, serialização \gls{json} e largura de banda, como se observou nos ensaios a \num{100} e \num{1000} \glspl{vu}.
+	\item Os \glspl{jwt} expiram ao fim de \SI{1}{\hour} sem mecanismo de \textit{refresh token} e não incluem ainda o identificador único \texttt{jti} (UUID) para prevenir colisões de assinatura em autenticações simultâneas do mesmo utilizador no mesmo segundo. Além disso, os registos expirados ou revogados em \texttt{tokens\_autenticacao} não são removidos por tarefa agendada.
+	\item Na interface \textit{Web}, os participantes do estudo \gls{sus} assinalaram que todas as prioridades partilham a mesma cor azul (sem diferenciação cromática nem ícones acessíveis a daltonismo) e que os nomes das categorias, das prioridades e do seletor de data não acompanham a troca de idioma. Verificou-se também que o texto de enquadramento académico ocupa demasiado destaque na página inicial, que o formulário de registo aceita \num{4} caracteres na palavra-passe face aos \num{6} exigidos pelo servidor e que o destaque de prazos expirados depende de atualização manual da página.
+	\item A remoção deliberada de operações \texttt{DELETE} físicas protege a rastreabilidade académica, mas impede o utilizador comum de arquivar tarefas criadas por engano ou de gerir e eliminar autonomamente os seus dados de conta, como prevê o Art.\textordmasculine~17.\textordmasculine{} do Regulamento Geral sobre a Proteção de Dados (RGPD).
+	\item A instância \textit{Railway} opera num plano experimental gratuito sujeito a janela temporal de \num{30} dias e limites de recursos, o que exige migração para servidor institucional ou plano permanente numa utilização contínua de longo prazo. Por outro lado, o módulo \texttt{tarefas-api} contém apenas o teste de arranque de contexto (\texttt{TarefasApiApplicationTests}), uma vez que a regressão funcional e de carga foi assegurada pelas coleções automatizadas do \textit{Postman}.
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Desenvolvimento Futuro}
+\label{sec:desenvolvimento_futuro}
+
+As limitações detetadas nos ensaios de carga e no estudo \gls{sus} apontam linhas concretas de evolução. Na camada de dados e no servidor, a prioridade passa por introduzir paginação e ordenação declarativa (\texttt{Pageable}) em \texttt{/api/tarefas}, suportadas por índices compostos em \texttt{(utilizador\_id, concluida)} e \texttt{(utilizador\_id, deadline)}. Na vertente de segurança, convém adicionar o campo \texttt{jti} (UUID) aos \glspl{jwt}, implementar pares \textit{access}/\textit{refresh token}, criar uma tarefa periódica (\texttt{@Scheduled}) para limpar registos expirados em \texttt{tokens\_autenticacao} e aplicar limitação de taxa (\textit{rate limiting}) em \texttt{/api/auth/*}.
+
+Ao nível da interface \textit{Web}, importa introduzir diferenciação cromática e iconográfica nas prioridades (com acessibilidade para daltonismo), internacionalizar categorias, prioridades e datas, deslocar a documentação técnica para um separador próprio, disponibilizar modo noturno (\textit{dark mode}), alinhar o mínimo de caracteres da palavra-passe entre cliente e servidor e atualizar automaticamente os prazos vencidos. Justifica-se também acrescentar o arquivamento lógico de tarefas pelo utilizador, uma política de privacidade explícita, opções de autogestão e eliminação de conta conforme o RGPD e campos opcionais extensíveis para contextos técnicos específicos (por exemplo, lista de peças ou ferramentas de manutenção).
+
+Por último, do ponto de vista de engenharia de \textit{software} e operação, o sistema beneficiará da publicação de documentação interativa \textit{OpenAPI~3}/\textit{Swagger UI}, da integração de métricas dedicadas com \textit{Spring Boot Actuator} e \textit{Prometheus}, da execução contínua de testes de integração em \textit{GitHub Actions} com \textit{Testcontainers} sobre \textit{MySQL} efémero e da remoção de quaisquer credenciais de demonstração por omissão na configuração de exemplo.
