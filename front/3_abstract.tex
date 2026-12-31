@@ -1,0 +1,36 @@
+%----------------------------------------------------------------------------------------
+%	ABSTRACT PAGES
+%----------------------------------------------------------------------------------------
+
+\begin{abstract}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% MAIN LANGUAGE ABSTRACT %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+Este relatório técnico-científico, elaborado na Unidade Curricular de Redes Inteligentes e Serviços (RINTE) do Mestrado em Engenharia Eletrotécnica e de Computadores (MEEC) do Instituto Superior de Engenharia do Porto (ISEP), documenta a conceção, implementação, publicação e avaliação experimental de um sistema distribuído de Gestão de Tarefas suportado por um serviço \textit{Web} \textit{Representational State Transfer} (REST).
+
+Em continuidade com o protótipo inicial em \textit{JavaFX} (Trabalho N.\textordmasculine~1), baseado em \textit{Jakarta Servlets} manuais, \textit{cookies} de sessão (\texttt{JSESSIONID}) e duas tabelas, a solução evoluiu para um modelo cliente/servidor em três camadas: primeira camada (apresentação) com duas aplicações cliente independentes — interface \textit{Web} trilingue (\texttt{EN}/\texttt{PT}/\texttt{ES}) e cliente \textit{desktop} \textit{JavaFX}; camada intermédia (processamento) em \textit{Spring Boot~4.2.0} (Java~25, \num{32} classes, \num{14} \textit{endpoints} REST e pacote \texttt{WAR} para \textit{Tomcat~11}); e terceira camada (armazenamento) em \textit{MySQL} normalizado com cinco tabelas (\texttt{utilizadores}, \texttt{categorias}, \texttt{prioridades}, \texttt{tarefas} e \texttt{tokens\_autenticacao}), acessível apenas pela camada intermédia e otimizado com \texttt{@EntityGraph}.
+
+Na segurança e rastreabilidade, adotou-se autenticação \textit{stateless} com \textit{JSON Web Tokens} (JWT, HS384) e revogação imediata na base de dados (\texttt{usado} e \texttt{expira\_em}), cifragem \textit{BCrypt} (custo~12) com migração transparente de \textit{PBKDF2-HMAC-SHA256} (\num{120000} iterações), registo do criador de cada tarefa e ativação ou desativação lógica de contas (\texttt{ATIVO}/\texttt{INATIVO}) sem eliminação física. Após validação inicial com \textit{ngrok}, o serviço foi contentorizado em \textit{Docker} e publicado 24/7 por HTTPS na plataforma \textit{Railway}.
+
+A avaliação experimental em produção confirmou \SI{0,00}{\percent} de falhas nos \num{16} cenários funcionais (até \num{9941} asserções e \num{1000} pedidos no \textit{front-end} a \SI{262}{\milli\second} médios), escalabilidade controlada de \num{1} a \num{1000} utilizadores virtuais durante \SI{1}{\minute} (\SI{112,28}{\req\per\second} no servidor, \SI{432,00}{\req\per\second} no \textit{front-end} e \SI{466}{\req\per\second} no \textit{proxy}, com \num{0} erros \texttt{4xx}/\texttt{5xx}) e pontuação média de \num{81,50} ($\sigma = \num{17,53}$, mediana \num{85,00} — \textit{Bom}) no estudo de usabilidade \textit{System Usability Scale} (SUS, $n = 10$).
+
+\vspace*{3mm}
+\noindent
+\textbf{\keywordslabel}: Serviço \textit{Web} REST, \textit{Spring Boot}, \textit{JavaFX}, \textit{MySQL}, \textit{JSON Web Tokens}, \textit{BCrypt}, Arquitetura de Três Camadas, \textit{Docker}, Avaliação de Desempenho.
+%%%%%%%%%%%%%%%%%%%%%%%%% END OF THE MAIN LANGUAGE ABSTRACT %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\end{abstract}
+
+\begin{secondlangabstract}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% SECOND LANGUAGE ABSTRACT %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\sisetup{output-decimal-marker = {.}, range-phrase = { to }}
+This technical-scientific report, prepared for the Intelligent Networks and Services (RINTE) course of the Master in Electrical and Computer Engineering (MEEC) at ISEP, documents the design, implementation, cloud deployment, and experimental evaluation of a distributed Task Management system built around a Representational State Transfer (REST) Web service.
+
+Extending the initial \textit{JavaFX} prototype (Assignment~1) built with manual \textit{Jakarta Servlets}, cookie sessions (\texttt{JSESSIONID}), and two tables, the solution evolves into a three-tier client/server architecture: a first tier (presentation) with two decoupled clients — a trilingual (\texttt{EN}/\texttt{PT}/\texttt{ES}) Web interface and a \textit{JavaFX} desktop client; a middle tier (processing) in \textit{Spring Boot~4.2.0} (Java~25, \num{32} classes, \num{14} REST endpoints, \texttt{WAR} packaging for \textit{Tomcat~11}); and a third tier (data storage) on a normalized five-table \textit{MySQL} database (\texttt{utilizadores}, \texttt{categorias}, \texttt{prioridades}, \texttt{tarefas}, and \texttt{tokens\_autenticacao}), accessible exclusively from the middle tier and optimized with \texttt{@EntityGraph}.
+
+For security and traceability, cookie sessions are replaced with stateless HMAC-SHA384 JSON Web Tokens (JWT) backed by immediate database revocation (\texttt{usado} and \texttt{expira\_em}), \textit{BCrypt} hashing (cost~12) with transparent migration of legacy \textit{PBKDF2-HMAC-SHA256} hashes (\num{120000} iterations), explicit task creator attribution, and logical account activation/deactivation (\texttt{ATIVO}/\texttt{INATIVO}) without physical deletion. Following initial remote testing via \textit{ngrok}, the service was containerized with \textit{Docker} and deployed 24/7 over HTTPS on \textit{Railway}.
+
+Experimental validation in production achieved \SI{0.00}{\percent} failure across all \num{16} functional scenarios (up to \num{9941} assertions and \num{1000} front-end requests averaging \SI{262}{\milli\second}), controlled scalability from \num{1} to \num{1000} virtual users over \SI{1}{\minute} (\SI{112.28}{\req\per\second} on the server, \SI{432.00}{\req\per\second} on the front-end, and \SI{466}{\req\per\second} at the edge proxy, with \num{0} \texttt{4xx}/\texttt{5xx} errors), and a mean score of \num{81.50} ($\sigma = \num{17.53}$, median \num{85.00} — \textit{Good}) in the System Usability Scale (SUS, $n = 10$) study.
+
+\vspace*{3mm}
+\noindent
+\textbf{\keywordslabel}: REST Web Service, \textit{Spring Boot}, \textit{JavaFX}, \textit{MySQL}, JSON Web Tokens, \textit{BCrypt}, Three-Tier Architecture, \textit{Docker}, Performance Evaluation.
+%%%%%%%%%%%%%%%%%%%%%%%%%% END OF THE SECOND LANGUAGE ABSTRACT %%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\end{secondlangabstract}
