@@ -53,7 +53,7 @@ O desenvolvimento decorreu num \textit{MacBook Air M2} (\textit{macOS Apple Sili
 		1.\textordfeminine{} Camada (\textit{Front-end}) & \gls{html}5/\gls{css}3/JS (\texttt{EN}/\texttt{PT}/\texttt{ES}); \textit{JavaFX \gls{sdk} 27.0.1}~\cite{OpenJFXDocs} & Interface \textit{Web} trilingue servida pela API e aplicação cliente \textit{desktop} \textit{JavaFX}. \\
 		2.\textordfeminine{} Camada (\textit{Back-end}) & \textit{Spring Boot~4.2.0}, \textit{WebMVC}, \textit{Validation} & \num{6} controladores \gls{rest}, \num{8} \glspl{dto} (\textit{Records}), \textit{Jackson} e tratamento global de erros. \\
 		\rowcolor{rowshade}
-		Segurança & \textit{Spring Security} + \textit{JJWT~0.13.0}~\cite{SpringSecurityDocs} & Cadeia \gls{rbac} \gls{stateless}, \gls{bcrypt} (custo~12) e \glspl{jwt} HS384 com revogação na BD. \\
+		Segurança & \textit{Spring Security} + \textit{JJWT~0.13.0}~\cite{SpringSecurityDocs} & Cadeia \gls{rbac} \gls{stateless}, \gls{bcrypt} (custo~12) e \glspl{jwt} HS384 com invalidação na BD. \\
 		3.\textordfeminine{} Camada (Dados / \gls{orm}) & \textit{Spring Data \gls{jpa}}, \textit{Hibernate~7.4}, \textit{HikariCP}~\cite{SpringDataJPADocs} & Mapeamento \gls{orm}, consultas otimizadas (\texttt{@EntityGraph}) e \gls{pool_ligacoes}. \\
 		\rowcolor{rowshade}
 		Servidor / Nuvem & \textit{Tomcat~11}~\cite{TomcatDocs}, \textit{MySQL}~\cite{MySQLDocs}, \textit{Docker}, \textit{Railway} & Contentor \textit{multi-stage}, servidor de bases de dados gerido e disponibilidade \gls{https} 24/7. \\
@@ -93,7 +93,7 @@ O sistema segue o modelo cliente/servidor organizado em três camadas (\gls{arqu
 	\label{fig:arquitetura_3camadas}
 \end{figure}
 
-\subsection{Fluxo de Autenticação JWT (HS384) e Controlo de Revogação}
+\subsection{Fluxo de Autenticação JWT (HS384) e Controlo de invalidação}
 
 Para conciliar a natureza \gls{stateless} dos \glspl{jwt}~\cite{RFC7519} com a revogação determinística no encerramento de sessão, cada \textit{token} emitido no \textit{login} ou registo (assinado com \gls{hmac}-SHA384 e válido durante \SI{1}{\hour}) fica registado em \texttt{tokens\_autenticacao} com \texttt{usado = false}. Em cada pedido protegido, o filtro \texttt{JwtAuthenticationFilter} valida a assinatura criptográfica e confirma na base de dados que o \textit{token} não expirou nem foi revogado. A Figura~\ref{fig:sequencia_jwt} representa este ciclo completo.
 
