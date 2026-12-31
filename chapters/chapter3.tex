@@ -182,7 +182,7 @@ CREATE TABLE tokens_autenticacao (
 );
 \end{lstlisting}
 
-\subsection{Configuração no \textit{MySQL} e Otimização da Camada JPA}
+\subsection{Configuração no \textit{MySQL} e Melhoria de desempenho da Camada JPA}
 
 Durante a configuração local no \textit{MySQL~26.10} surgiram dois problemas técnicos. O primeiro foi o Erro \textit{MySQL} 3734 nas chaves estrangeiras devido a tabelas residuais, resolvido mediante recriação limpa do esquema em \texttt{utf8mb4\_unicode\_ci}. O segundo envolveu falhas de autenticação \texttt{caching\_sha2\_password} no conector \gls{jdbc}, sanadas ao restringir as permissões das chaves privadas \texttt{server-key.pem} e \texttt{private\_key.pem} para \texttt{0600} e ativar \gls{tls}/\gls{rsa} nativo. Em ambiente local manteve-se a conta dedicada \texttt{gestao-tarefas-api} (\gls{menor_privilegio}), enquanto na nuvem \textit{Railway} as credenciais são injetadas por variáveis de ambiente.
 
