@@ -1,0 +1,42 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Capítulo 5 — Conclusão
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\chapter{Conclusão}
+\label{chap:conclusao}
+
+Este capítulo sintetiza os resultados alcançados no Trabalho N.\textordmasculine~2 da \gls{uc} de \gls{rinte} (Secção~\ref{sec:sumario_resultados}), analisa criticamente as limitações identificadas durante o desenvolvimento e os ensaios (Secção~\ref{sec:limitacoes}) e apresenta linhas de desenvolvimento futuro (Secção~\ref{sec:desenvolvimento_futuro}).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Sumário dos Resultados}
+\label{sec:sumario_resultados}
+
+O trabalho concluiu a evolução do sistema distribuído de Gestão de Tarefas desde o protótipo inicial baseado em \textit{Jakarta Servlets} e duas tabelas para um serviço \textit{Web} \gls{rest} completo em produção, inserido num modelo cliente/servidor organizado em três camadas (\gls{arquitetura_tres_camadas}) centrado em \textit{Spring Boot~4.2.0}:
+\begin{itemize}
+	\item \textbf{Terceira camada normalizada e estável (5 tabelas):} consolidação das tabelas \texttt{utilizadores}, \texttt{categorias}, \texttt{prioridades}, \texttt{tarefas} e \texttt{tokens\_autenticacao} em \texttt{DataBase/gestao\_tarefas.sql}, com preservação integral do esquema físico sem alterações \gls{ddl} posteriores e acesso regido pelo princípio do \gls{menor_privilegio}.
+	\item \textbf{Aplicação servidora na camada intermédia (\textit{Spring Boot~4.2.0}):} 32 classes Java comentadas em inglês, empacotamento \gls{war} compatível com \textit{Apache Tomcat~11}, 14 \glspl{endpoint} \gls{rest} validados, 8 \glspl{dto} (\textit{Java Records}), autenticação \gls{stateless} \gls{jwt} HS384 com revogação imediata no servidor de bases de dados, cifragem \gls{bcrypt} (custo~12) com migração transparente de \gls{pbkdf2}, rastreabilidade do criador de cada tarefa (\texttt{criador}), ativação ou desativação lógica de contas (\texttt{ATIVO}/\texttt{INATIVO}) sem eliminação física e consultas otimizadas por \texttt{@EntityGraph}.
+	\item \textbf{Aplicações cliente desacopladas na primeira camada e produção 24/7:} interface \textit{Web} responsiva e trilingue (\texttt{EN}/\texttt{PT}/\texttt{ES}) servida diretamente pela aplicação servidora, aplicação cliente \textit{desktop} \textit{JavaFX} atualizada para \textit{Bearer} \gls{jwt}, contentorização \textit{Docker} \textit{multi-stage} e publicação contínua 24/7 em \gls{https} na plataforma \textit{Railway} (\url{https://gestao-de-tarefas-rest-api-production.up.railway.app}).
+	\item \textbf{Validação experimental completa (funcional, desempenho e carga):} aprovação integral nos testes funcionais e de segurança no \textit{Postman} (\num{22}/\num{22}, \num{220}/\num{220}, \num{2200}/\num{2200} e \num{9941}/\num{9941} asserções em ensaio prolongado, com \SI{0,00}{\percent} de falhas), desempenho sequencial estável no \textit{front-end} (\num{1000}/\num{1000} pedidos a \SI{262}{\milli\second} médios) e escalabilidade comprovada sob carga concorrente de \num{1} a \num{1000} \glspl{vu} durante \SI{1}{\minute} (\SI{0,00}{\percent} de erros em ambos os patamares extremos, com débitos de \SI{112,28}{\req\per\second} na aplicação servidora, \SI{432,00}{\req\per\second} no \textit{front-end} e pico de \SI{466}{\req\per\second} no \textit{proxy} \textit{Railway}, sem registos de erro), complementada pelo inquérito público \gls{sus} ($n=10$) preparado para análise estatística em \url{https://analysis.sus.tools}.
+\end{itemize}
+
+\begin{espacoautor}[Síntese Final do Estudo de Usabilidade SUS ($n=10$)]
+Após concluir a análise estatística das \num{10} respostas em \url{https://analysis.sus.tools}, inserir neste parágrafo a pontuação média \gls{sus} obtida e a respetiva classificação adjetiva de Bangor \textit{et al.}~\cite{Bangor2008}.
+\end{espacoautor}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Limitações}
+\label{sec:limitacoes}
+
+Identificam-se quatro limitações objetivas da solução atual:
+\begin{enumerate}
+	\item \textbf{Ausência de paginação em \texttt{GET /api/tarefas}:} para grandes volumes de registos ($> \num{1e4}$ tarefas), a devolução integral da lista penaliza memória, serialização \gls{json} e largura de banda, conforme se verificou nos ensaios a \num{100} e \num{1000} \glspl{vu}.
+	\item \textbf{Gestão do ciclo de vida e unicidade de \textit{tokens}:} os \glspl{jwt} expiram ao fim de \SI{1}{\hour} sem mecanismo de \textit{refresh token}, não incluem ainda o campo \texttt{jti} (UUID) para evitar colisões de assinatura em autenticações simultâneas do mesmo utilizador no mesmo segundo, e os registos expirados ou revogados em \texttt{tokens\_autenticacao} não são removidos automaticamente por tarefa periódica.
+	\item \textbf{Atualização automática de estado na interface \textit{Web}:} o destaque visual de prazos expirados e a limpeza de campos de formulário após encerramento de sessão dependem da atualização da vista, não dispondo ainda de temporizador automático no cliente.
+	\item \textbf{Enquadramento do plano de alojamento e cobertura de testes automatizados:} a instância \textit{Railway} opera sob plano experimental gratuito (sujeito a janela temporal de \num{30} dias e limite de recursos), pelo que uma operação prolongada requer migração para servidor institucional ou plano permanente; adicionalmente, o módulo \texttt{tarefas-api} inclui apenas o teste de arranque de contexto (\texttt{TarefasApiApplicationTests}), pois a regressão funcional e de carga assenta nas coleções automatizadas do \textit{Postman}.
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Desenvolvimento Futuro}
+\label{sec:desenvolvimento_futuro}
+
+Como continuidade natural do projeto, propõem-se cinco melhorias técnicas: (i) paginação e ordenação declarativa (\texttt{Pageable}) em \texttt{/api/tarefas}, acompanhada de índices compostos em \texttt{(utilizador\_id, concluida)} e \texttt{(utilizador\_id, deadline)}; (ii) inclusão do identificador único \texttt{jti} (UUID) nos \glspl{jwt}, emissão de pares \textit{access}/\textit{refresh token}, limpeza agendada (\texttt{@Scheduled}) de registos expirados em \texttt{tokens\_autenticacao} e limitação de taxa (\textit{rate limiting}) em \texttt{/api/auth/*}; (iii) documentação interativa \textit{OpenAPI~3}/\textit{Swagger UI} e monitorização dedicada (\textit{Spring Boot Actuator}/\textit{Prometheus}); (iv) execução contínua de testes automatizados (CI/CD em \textit{GitHub Actions} com \textit{Testcontainers} sobre \textit{MySQL} efémero); e (v) atualização periódica automática de prazos (\textit{deadlines}) na interface \textit{Web} com notificações e registo histórico de alterações.
