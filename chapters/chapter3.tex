@@ -182,14 +182,7 @@ Para conciliar o modelo \gls{stateless} dos \glspl{jwt}~\cite{RFC7519} com a exi
 
 \subsection{Da Validação Inicial com \textit{ngrok} à Produção 24/7 em \textit{Docker} e \textit{Railway}}
 
-Durante as fases iniciais de testes remotos recorreu-se ao túnel reverso \textit{ngrok} (v3.39.13, região Europa, Figura~\ref{fig:tunel_ngrok}), que permitiu expor a instância local por \gls{https} com latência base de \SI{45}{\milli\second} e inspeção de tráfego em \path{http://127.0.0.1:4040}. Contudo, para disponibilizar a aplicação de forma permanente aos \num{10} participantes do estudo \gls{sus} e eliminar avisos intermédios ou interrupções provocadas pelo encerramento da máquina local, avançou-se para a contentorização em \textit{Docker} e publicação na plataforma \textit{Railway}.
-
-\begin{figure}[!htbp]
-	\centering
-	\includegraphics[width=0.66\textwidth]{tunel_ngrok.png}
-	\caption{Fase inicial de exposição remota via túnel \gls{https} \textit{ngrok} (v3.39.13, latência base \SI{45}{\milli\second}).}
-	\label{fig:tunel_ngrok}
-\end{figure}
+Durante as fases iniciais de testes remotos recorreu-se ao túnel reverso \textit{ngrok} (v3.39.13, região Europa), que permitiu expor a instância local por \gls{https} com latência base de \SI{45}{\milli\second} e inspeção de tráfego em \path{http://127.0.0.1:4040}. Contudo, para disponibilizar a aplicação de forma permanente aos \num{10} participantes do estudo \gls{sus} e eliminar avisos intermédios ou interrupções provocadas pelo encerramento da máquina local, avançou-se para a contentorização em \textit{Docker} e publicação na plataforma \textit{Railway}.
 
 A Listagem~\ref{lst:dockerfile} mostra o \texttt{Dockerfile} \textit{multi-stage} que compila o pacote \gls{war} com \texttt{eclipse-temurin:25-jdk} e produz uma imagem de execução leve baseada apenas em \texttt{eclipse-temurin:25-jre}, na qual a porta, a ligação \textit{MySQL} e o segredo \gls{jwt} são injetados por variáveis de ambiente (\texttt{PORT}, \texttt{DB\_URL}, \texttt{DB\_USERNAME}, \texttt{DB\_PASSWORD} e \texttt{JWT\_SECRET}). Sempre que uma alteração é submetida no \textit{GitHub}, a plataforma \textit{Railway} recompila automaticamente a imagem e disponibiliza-a em \url{https://gestao-de-tarefas-rest-api-production.up.railway.app}.
 
