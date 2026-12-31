@@ -201,14 +201,14 @@ Em paralelo, a aplicação cliente \textit{desktop} em \textit{JavaFX} (\path{Fr
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.86\textwidth]{fig_website_login_pt.png}
-	\caption{Interface \textit{Web} em produção no \textit{Railway}: ecrã de autenticação \gls{jwt}, seletor trilingue (\texttt{EN}/\texttt{PT}/\texttt{ES}) e painel de enquadramento técnico.}
+	\caption{Interface \textit{Web} no servidor público no \textit{Railway}: ecrã de autenticação \gls{jwt}, seletor trilingue (\texttt{EN}/\texttt{PT}/\texttt{ES}) e painel de enquadramento técnico.}
 	\label{fig:website_login}
 \end{figure}
 
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.86\textwidth]{fig_website_dashboard_pt.png}
-	\caption{Interface \textit{Web} em produção no \textit{Railway}: painel autenticado de gestão de tarefas com cartões de resumo, criação de tarefas, pesquisa e agrupamento de duplicadas.}
+	\caption{Interface \textit{Web} no servidor público no \textit{Railway}: painel autenticado de gestão de tarefas com cartões de resumo, criação de tarefas, pesquisa e agrupamento de duplicadas.}
 	\label{fig:website_dashboard}
 \end{figure}
 
@@ -278,11 +278,11 @@ public class PasswordSecurityService {
 
 \subsection{Contrato Final da API REST (14 \textit{Endpoints} Ativos)}
 
-A Tabela~\ref{tab:contrato_api} documenta o contrato final dos \num{14} \glspl{endpoint} ativos em produção~\cite{RFC9110}, que reflete a remoção deliberada de operações \texttt{DELETE} físicas em favor da rastreabilidade do criador e da ativação ou desativação lógica de contas.
+A Tabela~\ref{tab:contrato_api} documenta o contrato final dos \num{14} \glspl{endpoint} ativos no servidor público~\cite{RFC9110}, que reflete a remoção deliberada de operações \texttt{DELETE} físicas em favor da rastreabilidade do criador e da ativação ou desativação lógica de contas.
 
 \begin{table}[H]
 	\centering
-	\caption{Contrato final dos \num{14} \glspl{endpoint} da API REST \texttt{tarefas-api} em produção.}
+	\caption{Contrato final dos \num{14} \glspl{endpoint} da API REST \texttt{tarefas-api} no servidor público.}
 	\label{tab:contrato_api}
 	\scriptsize
 	\setlength{\tabcolsep}{3.5pt}
