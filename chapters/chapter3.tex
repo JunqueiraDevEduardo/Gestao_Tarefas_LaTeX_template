@@ -95,13 +95,13 @@ O sistema segue o modelo cliente/servidor organizado em três camadas (\gls{arqu
 
 \subsection{Fluxo de Autenticação JWT (HS384) e Controlo de invalidação}
 
-Para conciliar a natureza \gls{stateless} dos \glspl{jwt}~\cite{RFC7519} com a revogação determinística no encerramento de sessão, cada \textit{token} emitido no \textit{login} ou registo (assinado com \gls{hmac}-SHA384 e válido durante \SI{1}{\hour}) fica registado em \texttt{tokens\_autenticacao} com \texttt{usado = false}. Em cada pedido protegido, o filtro \texttt{JwtAuthenticationFilter} valida a assinatura criptográfica e confirma na base de dados que o \textit{token} não expirou nem foi revogado. A Figura~\ref{fig:sequencia_jwt} representa este ciclo completo.
+Para conciliar a natureza \gls{stateless} dos \glspl{jwt}~\cite{RFC7519} com a invalidação determinística no encerramento de sessão, cada \textit{token} emitido no \textit{login} ou registo (assinado com \gls{hmac}-SHA384 e válido durante \SI{1}{\hour}) fica registado em \texttt{tokens\_autenticacao} com \texttt{usado = false}. Em cada pedido protegido, o filtro \texttt{JwtAuthenticationFilter} valida a assinatura criptográfica e confirma na base de dados que o \textit{token} não expirou nem foi revogado. A Figura~\ref{fig:sequencia_jwt} representa este ciclo completo.
 
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.95\textwidth]{fig_sequencia_jwt.png}
 	% Figura 3.2
-\caption[Diagrama de sequência do ciclo de vida de autenticação, autorização e revogação \gls{jwt} (HS384).]{Diagrama de sequência do ciclo de vida de autenticação, autorização e revogação \gls{jwt} (HS384). Diagrama gerado em Python com apoio de IA~\cite{GoogleAntigravity2026}.}
+\caption[Diagrama de sequência do ciclo de vida de autenticação, autorização e invalidação \gls{jwt} (HS384).]{Diagrama de sequência do ciclo de vida de autenticação, autorização e invalidação \gls{jwt} (HS384). Diagrama gerado em Python com apoio de IA~\cite{GoogleAntigravity2026}.}
 	\label{fig:sequencia_jwt}
 \end{figure}
 
@@ -154,7 +154,7 @@ A Figura~\ref{fig:modelo_er_final} apresenta o modelo relacional final correspon
 		\midrule
 		\texttt{utilizadores} & \texttt{id} & --- & Contas, perfis (\texttt{ADMIN}/\texttt{UTILIZADOR}), \textit{hashes} e estado lógico (\texttt{ATIVO}/\texttt{INATIVO}). \\
 		\rowcolor{rowshade}
-		\texttt{tokens\_autenticacao} & \texttt{id} & \texttt{utilizador\_id} $\rightarrow$ \texttt{utilizadores(id)} (\texttt{CASCADE}) & Registo de \glspl{jwt}, revogação imediata (\texttt{usado}) e expiração (\texttt{expira\_em}). \\
+		\texttt{tokens\_autenticacao} & \texttt{id} & \texttt{utilizador\_id} $\rightarrow$ \texttt{utilizadores(id)} (\texttt{CASCADE}) & Registo de \glspl{jwt}, invalidação imediata (\texttt{usado}) e expiração (\texttt{expira\_em}). \\
 		\texttt{categorias} & \texttt{id} & --- & Classificação temática (\textit{Work}, \textit{Personal}, \textit{Finance}, \textit{Dates \& Events}). \\
 		\rowcolor{rowshade}
 		\texttt{prioridades} & \texttt{id} & --- & Níveis de urgência ordenáveis (\textit{High}=1, \textit{Medium}=2, \textit{Low}=3). \\
@@ -318,4 +318,4 @@ A Tabela~\ref{tab:contrato_api} documenta o contrato final dos \num{14} \glspl{e
 \section{Sumário}
 \label{sec:sumario_cap3}
 
-Neste capítulo justificou-se a adoção de \textit{Spring Boot~4.2.0}, \textit{Docker} e \textit{Railway}, descreveu-se a arquitetura cliente/servidor em três camadas com autenticação \gls{jwt} HS384 e revogação persistida, detalhou-se o modelo relacional normalizado em cinco tabelas (otimizado com \texttt{@EntityGraph}) e documentou-se a implementação das aplicações cliente \textit{Web}/\textit{JavaFX} bem como das \num{32} classes e \num{14} \glspl{endpoint} da aplicação servidora. O capítulo seguinte apresenta a validação experimental e a discussão dos resultados em produção.
+Neste capítulo justificou-se a adoção de \textit{Spring Boot~4.2.0}, \textit{Docker} e \textit{Railway}, descreveu-se a arquitetura cliente/servidor em três camadas com autenticação \gls{jwt} HS384 e invalidação persistida, detalhou-se o modelo relacional normalizado em cinco tabelas (otimizado com \texttt{@EntityGraph}) e documentou-se a implementação das aplicações cliente \textit{Web}/\textit{JavaFX} bem como das \num{32} classes e \num{14} \glspl{endpoint} da aplicação servidora. O capítulo seguinte apresenta a validação experimental e a discussão dos resultados em produção.
