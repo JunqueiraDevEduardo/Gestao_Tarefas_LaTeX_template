@@ -62,7 +62,34 @@ O objetivo geral deste trabalho consiste em conceber, implementar, disponibiliza
 O desenvolvimento do Trabalho N.\textordmasculine~2 decorreu ao longo de nove semanas, entre 2 de novembro de 2026 e 1 de janeiro de 2027, com conclusão na entrega do trabalho \texttt{T2\_1251561.zip}. Adotou-se uma metodologia incremental: a primeira fase compreendeu a revisão bibliográfica e o aperfeiçoamento do Modelo \gls{er} em aula; seguiu-se a configuração segura do servidor de bases de dados e do núcleo \textit{Spring Boot}; avançou-se depois para a camada \gls{jwt}, os controladores \gls{rest} e a atualização das aplicações cliente; por fim, procedeu-se à publicação em \textit{Docker}/\textit{Railway} e à campanha experimental de testes funcionais, de carga e de usabilidade.
 
 A Tabela~\ref{tab:cronograma_t2} apresenta a distribuição temporal das atividades ao longo das nove semanas (\textbf{1}: semana ativa; \textbf{0}: sem alocação), e a Tabela~\ref{tab:marcos_conclusao} regista os marcos técnicos concluídos nas duas semanas finais de integração, publicação e validação.
-
+\begin{table}[!htbp]
+	\centering
+	\caption{Cronograma global executado no Trabalho N.\textordmasculine~2 (9 semanas, 2/11/2026 a 1/1/2027).}
+	\label{tab:cronograma_t2}
+	\scriptsize
+	\renewcommand{\arraystretch}{1.35}
+	\setlength{\tabcolsep}{3pt}
+	\begin{tabularx}{\textwidth}{Y *{9}{C{0.68cm}}}
+		\toprule
+		\tabhead{Fases / Atividades} & \tabhead{S1} & \tabhead{S2} & \tabhead{S3} & \tabhead{S4} & \tabhead{S5} & \tabhead{S6} & \tabhead{S7} & \tabhead{S8} & \tabhead{S9} \\
+		 & 2/11 & 9/11 & 16/11 & 23/11 & 30/11 & 7/12 & 14/12 & 21/12 & 28/12 \\
+		\midrule
+		Pesquisa científica (\textit{b-on}, \gls{rest}, \textit{Spring Boot}, \gls{jpa}, \gls{jwt}, \gls{sus}) & \gantton & \gantton & \gantton & \gantton & \gantton & \gantton & \gantton & \ganttoff & \ganttoff \\
+		\addlinespace[4pt]
+		Especificação, Modelo \gls{er} (5 tabelas) e Diagramas & \gantton & \gantton & \gantton & \ganttoff & \gantton & \ganttoff & \ganttoff & \ganttoff & \ganttoff \\
+		\addlinespace[4pt]
+		Base de Dados \textit{MySQL}, \gls{tls}/\gls{rsa}, Túnel \textit{ngrok} e \textit{Docker}/\textit{Railway} & \ganttoff & \gantton & \gantton & \gantton & \gantton & \gantton & \ganttoff & \gantton & \gantton \\
+		\addlinespace[4pt]
+		Núcleo da Aplicação Servidora (\texttt{.model}, \texttt{.repository}, \gls{bcrypt}) & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \gantton & \gantton & \ganttoff & \ganttoff \\
+		\addlinespace[4pt]
+		\gls{jwt} HS384, \texttt{.dto}, \texttt{.controller}, Rastreabilidade e Clientes \textit{JavaFX}/\textit{Web} & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \gantton & \gantton \\
+		\addlinespace[4pt]
+		Validação Funcional, Carga (1--1\,000 \glspl{vu}) e Estudo \gls{sus} & \ganttoff & \ganttoff & \ganttoff & \gantton & \gantton & \ganttoff & \ganttoff & \gantton & \gantton \\
+		\addlinespace[4pt]
+		Relatório \LaTeX{}, Apresentação e trabalho \texttt{T2\_1251561.zip} & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \ganttoff & \gantton & \gantton \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
 \begin{table}[!htbp]
 	\centering
 	\caption{Marcos técnicos executados na fase final de integração, publicação e validação (Semanas~8 e~9).}
