@@ -62,11 +62,11 @@ Em conformidade com o protocolo definido em aula (16/12/2026), a avaliação qua
 Para cada ensaio avaliam-se a \gls{latencia} média $\mu$, o desvio-padrão amostral $\sigma$, o volume de resposta em \textit{bytes} (\si{\byte}), o débito $\lambda$ (\gls{throughput}), os \glspl{percentil_latencia} ($P_{50}$, $P_{95}$ e $P_{99}$) e a taxa de erro $E$:
 \begin{equation}
 	\mu = \frac{1}{N} \sum_{i=1}^{N} L_i \; [\si{\milli\second}],
-	\enspace
+	\;
 	\sigma = \sqrt{\frac{1}{N-1}\sum_{i=1}^{N}(L_i - \mu)^2} \; [\si{\milli\second}],
-	\enspace
+	\;
 	\lambda = \frac{N_{\text{ok}}}{T} \; [\si{\req\per\second}],
-	\enspace
+	\;
 	E = \frac{N_{\text{err}}}{N_{\text{tot}}} \times \SI{100}{\percent}
 	\label{eq:metricas_desempenho}
 \end{equation}
