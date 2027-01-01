@@ -46,7 +46,7 @@ O desenvolvimento decorreu num \textit{MacBook Air M2} (\textit{macOS Apple Sili
 	\setlength{\tabcolsep}{4pt}
 	\begin{tabularx}{\textwidth}{L{2.9cm} L{3.6cm} Y}
 		\toprule
-		\tabhead{Camada / Domínio} & \tabhead{Tecnologia e Versão} & \tabhead{Perfil no Sistema} \\
+		\tabhead{Camada / Domínio} & \tabhead{Tecnologia e Versão} & \tabhead{Função no Sistema} \\
 		\midrule
 		Linguagem / \gls{jdk} & Java~25 (\texttt{pom.xml} / \textit{Temurin~25}) & Compilação e execução da aplicação servidora e do cliente \textit{JavaFX}. \\
 		\rowcolor{rowshade}
@@ -93,7 +93,7 @@ O sistema segue o modelo cliente/servidor organizado em três camadas (\gls{arqu
 	\label{fig:arquitetura_3camadas}
 \end{figure}
 
-\subsection{Fluxo de Autenticação JWT (HS384) e Controlo de invalidação}
+\subsection{Fluxo de Autenticação JWT (HS384) e Controlo de Invalidação}
 
 Para conciliar a natureza \gls{stateless} dos \glspl{jwt}~\cite{RFC7519} com a invalidação determinística no encerramento de sessão, cada \textit{token} emitido no \textit{login} ou registo (assinado com \gls{hmac}-SHA384 e válido durante \SI{1}{\hour}) fica registado em \texttt{tokens\_autenticacao} com \texttt{usado = false}. Em cada pedido protegido, o filtro \texttt{JwtAuthenticationFilter} valida a assinatura criptográfica e confirma na base de dados que o \textit{token} não expirou nem foi revogado. A Figura~\ref{fig:sequencia_jwt} representa este ciclo completo.
 
@@ -182,7 +182,7 @@ CREATE TABLE tokens_autenticacao (
 );
 \end{lstlisting}
 
-\subsection{Configuração no \textit{MySQL} e Melhoria de desempenho da Camada JPA}
+\subsection{Configuração no \textit{MySQL} e Melhoria de Desempenho da Camada JPA}
 
 Durante a configuração local no \textit{MySQL~26.10} surgiram dois problemas técnicos. O primeiro foi o Erro \textit{MySQL} 3734 nas chaves estrangeiras devido a tabelas residuais, resolvido mediante recriação limpa do esquema em \texttt{utf8mb4\_unicode\_ci}. O segundo envolveu falhas de autenticação \texttt{caching\_sha2\_password} no conector \gls{jdbc}, sanadas ao restringir as permissões das chaves privadas \texttt{server-key.pem} e \texttt{private\_key.pem} para \texttt{0600} e ativar \gls{tls}/\gls{rsa} nativo. Em ambiente local manteve-se a conta dedicada \texttt{gestao-tarefas-api} (\gls{menor_privilegio}), enquanto na nuvem \textit{Railway} as credenciais são injetadas por variáveis de ambiente.
 
