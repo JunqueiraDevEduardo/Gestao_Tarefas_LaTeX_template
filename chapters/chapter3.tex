@@ -95,7 +95,7 @@ O sistema segue o modelo cliente/servidor organizado em três camadas (\gls{arqu
 
 \subsection{Fluxo de Autenticação JWT (HS384) e Controlo de Invalidação}
 
-Para conciliar a natureza \gls{stateless} dos \glspl{jwt}~\cite{RFC7519} com a invalidação determinística no encerramento de sessão, cada \textit{token} emitido no \textit{login} ou registo (assinado com \gls{hmac}-SHA384 e válido durante \SI{1}{\hour}) fica registado em \texttt{tokens\_autenticacao} com \texttt{usado = false}. Em cada pedido protegido, o filtro \texttt{JwtAuthenticationFilter} valida a assinatura criptográfica e confirma na base de dados que o \textit{token} não expirou . A Figura~\ref{fig:sequencia_jwt} representa este ciclo completo.
+Para conciliar a natureza \gls{stateless} dos \glspl{jwt}~\cite{RFC7519} com a invalidação determinística no encerramento de sessão, cada \textit{token} emitido no \textit{login} ou registo (assinado com \gls{hmac}-SHA384 e válido durante \SI{1}{\hour}) fica registado em \texttt{tokens\_autenticacao} com \texttt{usado = false}. Em cada pedido protegido, o filtro \texttt{JwtAuthenticationFilter} valida a assinatura criptográfica e confirma na base de dados que o \textit{token} não expirou nem foi invalidado. A Figura~\ref{fig:sequencia_jwt} representa este ciclo completo.
 
 \begin{figure}[H]
 	\centering
