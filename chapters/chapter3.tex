@@ -192,7 +192,7 @@ Na camada \gls{orm}, as cinco entidades do pacote \texttt{.model} aplicam \textt
 \section{Front-end}
 \label{sec:frontend}
 
-A primeira camada (apresentação) integra duas aplicações cliente independentes que consomem o mesmo contrato \gls{json} autenticado pelo cabeçalho \texttt{Authorization: Bearer <JWT>}.
+A primeira camada (apresentação) integra duas aplicações cliente independentes que consomem o mesmo formato \gls{json} autenticado pelo cabeçalho \texttt{Authorization: Bearer <JWT>}.
 
 A interface \textit{Web} trilingue (\path{tarefas-api/src/main/resources/static/index.html}) é servida diretamente pelo \textit{Spring Boot} na raiz (\texttt{/}) com desenho responsivo em paleta azul institucional, adaptável a computador e telemóvel. Inclui seletor de idioma em tempo real (\texttt{EN} por omissão, \texttt{PT} em Português de Portugal e \texttt{ES} em Espanhol da América Latina), secção de enquadramento técnico e glossário na página de autenticação (Figura~\ref{fig:website_login}) e proteção anti-\gls{xss} (\texttt{escapeHtml}). No painel principal autenticado (Figura~\ref{fig:website_dashboard}), oferece contadores de tarefas no topo, criação e edição completa de tarefas, coluna e filtro por criador (\texttt{@username}) no perfil \texttt{ADMIN}, agrupamento de tarefas idênticas (\texttt{$\times N$}, útil após baterias de testes), paginação de \num{15} linhas por página e ativação ou desativação lógica de contas (\texttt{Ativar}/\texttt{Desativar}).
 
