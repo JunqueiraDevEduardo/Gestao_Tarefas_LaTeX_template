@@ -107,7 +107,7 @@ Para conciliar a natureza \gls{stateless} dos \glspl{jwt}~\cite{RFC7519} com a i
 
 \subsection{Imagem \textit{Docker} e Publicação 24/7 na Plataforma \textit{Railway}}
 
-Nos testes locais iniciais recorreu-se ao túnel reverso \textit{ngrok} (v3.39.13, região Europa), com latência base de \SI{45}{\milli\second}. Contudo, para disponibilizar a aplicação de forma permanente aos \num{10} participantes do estudo \gls{sus} e eliminar avisos intermédios ou interrupções causadas pelo encerramento da máquina local, substituiu-se o túnel pela imagem em \textit{Docker} e publicação  na plataforma \textit{Railway}.
+Nos testes locais iniciais recorreu-se ao túnel reverso \textit{ngrok} (v3.39.13, região Europa), com latência base de \SI{45}{\milli\second}. Contudo, para disponibilizar a aplicação de forma permanente aos \num{10} participantes do estudo \gls{sus} e eliminar avisos intermédios ou interrupções causadas pelo encerramento da máquina local, substituiu-se o túnel pela imagem em \textit{Docker} e publicação contínua na plataforma \textit{Railway}.
 
 A Listagem~\ref{lst:dockerfile} mostra o \texttt{Dockerfile} \textit{multi-stage} que compila o pacote \gls{war} com \texttt{eclipse-temurin:25-jdk} e gera uma imagem de execução leve baseada apenas em \texttt{eclipse-temurin:25-jre}. A porta, a ligação \textit{MySQL} e o segredo \gls{jwt} são injetados por variáveis de ambiente (\texttt{PORT}, \texttt{DB\_URL}, \texttt{DB\_USERNAME}, \texttt{DB\_PASSWORD} e \texttt{JWT\_SECRET}). A cada atualização no \textit{GitHub}, a plataforma \textit{Railway} recompila automaticamente a imagem e disponibiliza o serviço em \url{https://gestao-de-tarefas-rest-api-production.up.railway.app}.
 
