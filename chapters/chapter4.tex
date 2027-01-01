@@ -264,32 +264,6 @@ e interpreta-se segundo a escala adjetiva de Bangor \textit{et al.}~\cite{Bangor
 	\label{fig:sus_resultados}
 \end{figure}
 
-
-\begin{table}[H]
-	\centering
-	\caption{Telemetria do servidor \textit{Spring Boot} e do servidor de bases de dados \textit{MySQL} durante os testes de carga (\num{1} a \num{1000} \glspl{vu}, \textit{Railway Observability}).}
-	\label{tab:telemetria_railway}
-	\scriptsize
-	\setlength{\tabcolsep}{3.5pt}
-	\begin{tabularx}{\textwidth}{L{3.8cm} C{2.4cm} C{2.7cm} Y}
-		\toprule
-		\tabhead{Métrica de Infraestrutura} & \tabhead{Repouso (\textit{Baseline})} & \tabhead{Pico sob Carga (\num{1000} \glspl{vu})} & \tabhead{Interpretação Técnica} \\
-		\midrule
-		CPU (\textit{Spring Boot} \texttt{tarefas-api}) & \SI{0,002}{\vcpu} & $\approx \SI{1,30}{\vcpu}$ & Escalamento elástico sob serialização \gls{json} e validação \gls{jwt}. \\
-		\rowcolor{rowshade}
-		CPU (Servidor de BD \textit{MySQL}) & \SI{0,010}{\vcpu} & $< \SI{0,20}{\vcpu}$ & Consultas indexadas (\texttt{UNIQUE}, \texttt{@EntityGraph}) mantêm baixa carga na BD. \\
-		Memória RAM (\textit{Spring Boot}) & \SI{375}{\MiB} & $\approx \SI{640}{\MiB}$ & Estabilização da \textit{heap} \textit{JVM} sem erros de memória. \\
-		\rowcolor{rowshade}
-		Memória RAM / Disco (\textit{MySQL}) & \SI{323}{\MiB} / \SI{177}{\MiB} & \SI{323}{\MiB} / \SI{177}{\MiB} & Perfil de memória e volume em disco totalmente estáveis. \\
-		Débito no \textit{Edge Proxy} (pico 11:14) & $< \SI{1}{\req\per\second}$ & \SI{466}{\req\per\second} & Pico observado sob \num{1000} \glspl{vu} no \textit{front-end} (\SI{30}{\MiB\per\second} saída). \\
-		\rowcolor{rowshade}
-		Códigos \gls{http} no pico (11:14 / 11:04) & --- & $\approx \num{14000}$ / $\approx \num{2990}$ \texttt{2xx}; \num{0} \texttt{4xx}; \num{0} \texttt{5xx} & Zero respostas de erro do servidor em todos o conjunto de ensaios. \\
-		Latência de cauda (\textit{back-end}, \num{1000} \glspl{vu}) & --- & $P_{50}=\SI{12,63}{\second}$; $P_{95}=\SI{18,74}{\second}$; $P_{99}=\SI{22,33}{\second}$ & Fila de espera sob saturação com degradação controlada (\num{0} quedas). \\
-		\rowcolor{rowshade}
-		Registos de erro (\textit{Error logs}) & \num{0} erros & \num{0} erros & Ausência total de exceções não tratadas ou falhas de ligação. \\
-		\bottomrule
-	\end{tabularx}
-\end{table}
 O estudo registou uma pontuação média global de \num{81,50} (desvio-padrão amostral $\sigma = \num{17,53}$, mediana \num{85,00}, mínimo \num{37,50}, máximo \num{100,00} e intervalo de confiança a \SI{95}{\percent} de $[\num{68,96}; \num{94,04}]$). Este valor situa a aplicação acima da referência padronizada (\num{68,0}) e no patamar superior da classificação \textit{Bom} de Bangor \textit{et al.}~\cite{Bangor2008}, com resultados consistentes entre \textit{Smartphone} ($\mu = \num{80,71}$, $n = 7$) e computador ($\mu = \num{83,33}$, $n = 3$). Nove dos dez participantes atribuíram pontuações entre \num{75,0} e \num{100,0} (média de $\num{86,39} \pm \num{8,76}$ sem o \textit{outlier} $P_6$), com destaque para a ausência de barreira inicial de aprendizagem ($Q_{10} = \num{1,00} \pm \num{0,00}$), a rapidez de aprendizagem ($Q_7 = \num{4,60} \pm \num{0,70}$), a facilidade de utilização ($Q_3 = \num{4,50} \pm \num{0,71}$) e a confiança no uso ($Q_9 = \num{4,40} \pm \num{1,07}$).
 
 Nos comentários abertos, vários participantes elogiaram a leveza, a responsividade móvel, a simplicidade e o suporte trilingue ($P_6$, $P_7$, $P_8$ e $P_9$). Já, o parecer detalhado do participante $P_6$ ($\text{SUS} = \num{37,50}$), complementado por sugestões de $P_1$, $P_5$ e $P_8$, apontou pontos objetivos de melhoria analisados no Capítulo~\ref{chap:conclusao}. Entre eles contam-se a diferenciação cromática e iconográfica de prioridades (acessível a daltonismo), a tradução integral de categorias, prioridades e seletor de data, a separação da documentação académica num separador próprio, o modo noturno (\textit{dark mode}), o alinhamento do mínimo de \num{6} caracteres da palavra-passe no cliente, o arquivamento lógico de tarefas, a autogestão e eliminação de conta conforme o Art.\textordmasculine~17.\textordmasculine{} do RGPD e campos técnicos opcionais (por exemplo, lista de peças ou ferramentas).
