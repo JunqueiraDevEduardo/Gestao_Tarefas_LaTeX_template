@@ -44,9 +44,9 @@ O sistema distingue três perfis de ator, nos quais os dois perfis autenticados 
 
     \textbf{I.} Visitante (Não Autenticado)verifica a disponibilidade da \gls{api}, cria uma nova conta, autentica-se para obter um \gls{jwt} e consulta as listas públicas de categorias e prioridades.
 
-	\textbf{II.} Utilizador Comum (\texttt{UTILIZADOR}):consulta o seu perfil, termina sessão com invalidação imediata do \textit{token} e cria, consulta ou atualiza apenas as suas tarefas. Não pode aceder a tarefas de terceiros, criar categorias nem gerir contas.
+	\textbf{II.} Utilizador Comum (\texttt{UTILIZADOR}) consulta o seu perfil, termina sessão com invalidação imediata do \textit{token} e cria, consulta ou atualiza apenas as suas tarefas. Não pode aceder a tarefas de terceiros, criar categorias nem gerir contas.
 	
-	\textbf{Administrador (\texttt{ADMIN}):} herda as operações do utilizador comum com visibilidade global sobre todas as tarefas (com indicação explícita do criador em \texttt{@username}), cria categorias e gere contas de utilizadores através de listagem, criação e ativação ou desativação lógica (\texttt{ATIVO} $\leftrightarrow$ \texttt{INATIVO}), sem remoção definitiva.
+	\textbf{III.} herda as operações do utilizador comum com visibilidade global sobre todas as tarefas (com indicação explícita do criador em \texttt{@username}), cria categorias e gere contas de utilizadores através de listagem, criação e ativação ou desativação lógica (\texttt{ATIVO} $\leftrightarrow$ \texttt{INATIVO}), sem remoção definitiva.
 
 
 A Figura~\ref{fig:casos_uso} representa os três atores, a fronteira da \gls{api_rest} e a relação de generalização UML entre \texttt{ADMIN} e \texttt{UTILIZADOR}.
