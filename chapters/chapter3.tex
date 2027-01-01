@@ -28,7 +28,7 @@ Para substituir os \textit{Jakarta Servlets} manuais do Trabalho N.\textordmascu
 		\textit{Jersey} (\gls{jaxrs}) & Jakarta REST & Leve com anotações \texttt{@Path}/\texttt{@GET}, mas requer integração manual de \gls{orm}, validação e segurança \gls{jwt}. & Alternativa secundária \\
 		\textbf{\textit{Spring Boot~4.2}} & \textit{Spring Framework} & Integração nativa de \textit{Jackson} \gls{json}, \gls{cors}, \textit{Spring Data \gls{jpa}}, \textit{Spring Security}, \textit{Tomcat~11} embutido e geração de \gls{war}. & \textbf{Adotado} \\
 		\midrule
-		\textit{Vercel} & \textit{Hosting} estático & Orientado a \textit{front-ends} estáticos e funções \textit{serverless} (Node.js); incompatível com \textit{Spring Boot}/\textit{Tomcat} e \textit{MySQL} contínuo. & Incompatível \\
+		\textit{Vercel} & \textit{Hosting} estático & Orientado a \textit{front-ends} estáticos e funções \textit{serverless} (Node.js); incompatível com \textit{Spring Boot}/\textit{Tomcat} e \textit{MySQL} permanente. & Incompatível \\
 		\rowcolor{rowshade}
 		\textit{ngrok~3.39} & \gls{tunel_reverso} \gls{https} & Útil em desenvolvimento para expor \texttt{localhost} com inspetor em \texttt{127.0.0.1:4040}, mas depende de uma máquina local em funcionamento e exibe aviso intermédio. & Validação inicial \\
 		\textbf{\textit{Docker} + \textit{Railway}} & Imagem / Nuvem & Compilação automática a partir do \textit{GitHub} via \texttt{Dockerfile}, \textit{MySQL} gerido, \gls{https} nativo 24/7 e painel de observabilidade. & \textbf{Adotado (produção)} \\
