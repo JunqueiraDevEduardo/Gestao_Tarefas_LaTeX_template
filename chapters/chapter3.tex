@@ -307,7 +307,7 @@ A Tabela~\ref{tab:contrato_api} documenta a especificação final dos \num{14} \
 		\texttt{PUT} & \texttt{/api/tarefas/\{id\}} & Mesmos + \texttt{concluida} & \texttt{200}, \texttt{400}, \texttt{404} & \texttt{ADMIN}: qualquer; \texttt{UTILIZADOR}: apenas própria. \\
 		\texttt{GET} & \texttt{/api/utilizadores} & \texttt{Bearer} \gls{jwt} & \texttt{200}, \texttt{403} & \texttt{ADMIN}; lista contas registadas sem \textit{hashes}. \\
 		\rowcolor{rowshade}
-		\texttt{POST} & \texttt{/api/utilizadores} & \texttt{username}, \texttt{password}, \texttt{perfil}, ... & \texttt{201}, \texttt{400}, \texttt{403}, \texttt{409} & \texttt{ADMIN}; cria conta \texttt{UTILIZADOR} ou \texttt{ADMIN}. \\
+		\texttt{POST} & \texttt{/api/utilizadores} & \texttt{username}, \texttt{password}, \texttt{papel}, ... & \texttt{201}, \texttt{400}, \texttt{403}, \texttt{409} & \texttt{ADMIN}; cria conta \texttt{UTILIZADOR} ou \texttt{ADMIN}. \\
 		\texttt{PUT} & \texttt{/api/utilizadores/}\newline\texttt{\{id\}/estado} & \texttt{\{"estado":}\newline\texttt{"ATIVO"|"INATIVO"\}} & \texttt{200}, \texttt{400}, \texttt{403}, \texttt{404} & \texttt{ADMIN}; ativação ou desativação lógica (bloqueia autodesativação). \\
 		\bottomrule
 	\end{tabularx}
