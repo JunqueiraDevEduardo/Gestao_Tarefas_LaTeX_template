@@ -46,7 +46,7 @@ Em continuidade com os oito cenários funcionais do Trabalho N.\textordmasculine
 		TF14 & \texttt{ADMIN} & \texttt{PUT /utilizadores/}\newline\texttt{\{id\}/estado} & Alternar conta \texttt{ATIVO} $\leftrightarrow$ \texttt{INATIVO}; bloquear autodesativação (\texttt{400}). & \texttt{200}/\texttt{400} & Validado \\
 		TF15 & Autentic. & \texttt{POST /api/auth/logout} & Terminar sessão; confirmar \texttt{usado = true} em \texttt{tokens\_autenticacao}. & \texttt{200} & Validado \\
 		\rowcolor{rowshade}
-		TF16 & Revogado & \texttt{GET /api/tarefas} & Reutilizar o \gls{jwt} após \texttt{TF15}; rejeição imediata UTF-8 JSON. & \texttt{401} & Validado \\
+		TF16 &  & \texttt{GET /api/tarefas} & Reutilizar o \gls{jwt} após \texttt{TF15}; rejeição imediata UTF-8 JSON. & \texttt{401} & Validado \\
 		\bottomrule
 	\end{tabularx}
 \end{table}
