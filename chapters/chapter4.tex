@@ -128,7 +128,7 @@ Para verificar a estabilidade funcional e o desempenho sequencial sem concorrên
 
 \subsection{Teste 2: Carga Concorrente (\num{1}, \num{10}, \num{100} e \num{1000} Utilizadores Virtuais)}
 
-O comportamento sob concorrência foi avaliado no \textit{Postman Performance Runner} (perfil \textit{Fixed}, duração de \SI{1}{\minute} por patamar) nos quatro níveis definidos (\num{1}, \num{10}, \num{100} e \num{1000} \glspl{vu} simultâneos). Na aplicação servidora recorreu-se a uma coleção de leitura autenticada sem criação de registos duplicados nem invalidação do \textit{token} partilhado (\texttt{GET /api/health}, \texttt{/categorias}, \texttt{/prioridades}, \texttt{/auth/me}, \texttt{/tarefas} e \texttt{/utilizadores}); no \textit{front-end} testou-se o carregamento sem interrupções da página \textit{Web} (\texttt{GET /}). A Figura~\ref{fig:postman_carga}  Tabela~\ref{tab:carga_1_1000} e areúnem os resultados
+O comportamento sob concorrência foi avaliado no \textit{Postman Performance Runner} (perfil \textit{Fixed}, duração de \SI{1}{\minute} por patamar) nos quatro níveis definidos (\num{1}, \num{10}, \num{100} e \num{1000} \glspl{vu} simultâneos). Na aplicação servidora recorreu-se a uma coleção de leitura autenticada sem criação de registos duplicados nem invalidação do \textit{token} partilhado (\texttt{GET /api/health}, \texttt{/categorias}, \texttt{/prioridades}, \texttt{/auth/me}, \texttt{/tarefas} e \texttt{/utilizadores}); no \textit{front-end} testou-se o carregamento sem interrupções da página \textit{Web} (\texttt{GET /}). A Figura~\ref{fig:postman_carga}  e a Tabela~\ref{tab:carga_1_1000}reúnem os resultados
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.98\textwidth]{04_Postman_Performance_Carga_Backend_1_a_1000_VUs.png}\\[2pt]
