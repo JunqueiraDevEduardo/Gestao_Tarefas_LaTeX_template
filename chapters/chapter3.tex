@@ -26,7 +26,7 @@ Para substituir os \textit{Jakarta Servlets} manuais do Trabalho N.\textordmascu
 		\textit{Apache Axis2} & \gls{soap}/\gls{xml} (WSDL) & Verboso para \gls{rest}/\gls{json} (exige \texttt{axis2.xml}, \texttt{services.xml} e \texttt{.aar}); no \textit{Tomcat~11} requer especificamente o \gls{war} 2.0.2. & Descartado \\
 		\rowcolor{rowshade}
 		\textit{Jersey} (\gls{jaxrs}) & Jakarta REST & Leve com anotações \texttt{@Path}/\texttt{@GET}, mas requer integração manual de \gls{orm}, validação e segurança \gls{jwt}. & Alternativa secundária \\
-		\textbf{\textit{Spring Boot~4.2}} & \textit{Spring Framework} & Integração nativa de \textit{Jackson} \gls{json}, \gls{cors}, \textit{Spring Data \gls{jpa}}, \textit{Spring Security}, \textit{Tomcat~11} embutido e geração de \gls{war}. & \textbf{Escolhido} \\
+		\textbf{\textit{Spring Boot~4.2}} & \textit{Spring Framework} & Integração nativa de \textit{Jackson} \gls{json}, \gls{cors}, \textit{Spring Data \gls{jpa}}, \textit{Spring Security}, \textit{Tomcat~11} embutido e geração de \gls{war}. & Escolhido \\
 		\midrule
 		\textit{Vercel} & \textit{Hosting} estático & Orientado a \textit{front-ends} estáticos e funções \textit{serverless} (Node.js); incompatível com \textit{Spring Boot}/\textit{Tomcat} e \textit{MySQL} permanente. & Incompatível \\
 		\rowcolor{rowshade}
@@ -36,7 +36,7 @@ Para substituir os \textit{Jakarta Servlets} manuais do Trabalho N.\textordmascu
 	\end{tabularx}
 \end{table}
 
-O desenvolvimento decorreu num \textit{MacBook Air M2} (\textit{macOS Apple Silicon}, \texttt{aarch64}), com portabilidade direta para contentores Linux (\textit{Docker}) na nuvem. A Tabela~\ref{tab:stack_tecnologica} reúne as tecnologias e versões adotadas, e a Listagem~\ref{lst:pom_xml} apresenta o excerto principal de \path{tarefas-api/pom.xml}, onde o âmbito \texttt{provided} em \texttt{spring-boot-starter-tomcat} garante dupla compatibilidade entre \textit{Apache Tomcat~11} embutido e empacotamento \gls{war} para servidor externo.
+\noindent O desenvolvimento decorreu num \textit{MacBook Air M2} (\textit{macOS Apple Silicon}, \texttt{aarch64}), com portabilidade direta para contentores Linux (\textit{Docker}) na nuvem. A Tabela~\ref{tab:stack_tecnologica} reúne as tecnologias e versões adotadas, e a Listagem~\ref{lst:pom_xml} apresenta o excerto principal de \path{tarefas-api/pom.xml}, onde o âmbito \texttt{provided} em \texttt{spring-boot-starter-tomcat} garante dupla compatibilidade entre \textit{Apache Tomcat~11} embutido e empacotamento \gls{war} para servidor externo.
 
 \begin{table}[H]
 	\centering
