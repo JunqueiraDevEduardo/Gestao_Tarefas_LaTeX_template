@@ -97,7 +97,7 @@ A Tabela~\ref{tab:casos_uso} estabelece a correspondência entre os casos de uso
 	\end{tabularx}
 \end{table}
 
-\noindent Os fluxos críticos obedecem a quatro regras de integridade e segurança. No registo e na autenticação (\texttt{UC02}--\texttt{UC03}), nomes de utilizador ou endereços de correio eletrónico duplicados devolvem \texttt{409 Conflict}, erros de validação devolvem \texttt{400 Bad Request}, e credenciais inválidas ou contas marcadas como \texttt{INATIVO} devolvem um \texttt{401 Unauthorized} genérico; os \textit{hashes} \gls{pbkdf2} legados são atualizados automaticamente para \gls{bcrypt} no primeiro \textit{login} válido. No encerramento de sessão (\texttt{UC06}), o \textit{token} passa de imediato a \texttt{usado = true} na tabela \texttt{tokens\_autenticacao}, o que bloqueia qualquer reutilização posterior (\texttt{401}). Nas operações sobre tarefas (\texttt{UC07}--\texttt{UC09}), a titularidade deriva sempre do sujeito autenticado no \gls{jwt}, o que elimina vulnerabilidades \textit{IDOR}, e o campo \texttt{criador} fica disponível para auditoria administrativa. Por último, na gestão de contas (\texttt{UC11}--\texttt{UC13}), substituiu-se a remoção definitiva (\texttt{DELETE}) pela ativação ou desativação lógica (\texttt{ATIVO}/\texttt{INATIVO}), com bloqueio da autodesativação do administrador, preservação do histórico de tarefas e ocultação total de \texttt{password\_hash}. A Tabela~\ref{tab:matriz_rbac} resume a matriz \gls{rbac}.
+
 
 \begin{table}[H]
 	\centering
