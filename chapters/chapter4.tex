@@ -187,7 +187,7 @@ A Tabela~\ref{tab:telemetria_railway} e as Figuras~\ref{fig:railway_cpu_ram} e~\
 		Memória RAM / Disco (\textit{MySQL}) & \SI{323}{\MiB} / \SI{177}{\MiB} & \SI{323}{\MiB} / \SI{177}{\MiB} & Perfil de memória e volume em disco totalmente estáveis. \\
 		Débito no \textit{Edge Proxy} (pico 11:14) & $< \SI{1}{\req\per\second}$ & \SI{466}{\req\per\second} & Pico observado sob \num{1000} \glspl{vu} no \textit{front-end} (\SI{30}{\MiB\per\second} saída). \\
 		\rowcolor{rowshade}
-		Códigos \gls{http} no pico (11:14 / 11:04) & --- & $\approx \num{14000}$ / $\approx \num{2990}$ \texttt{2xx}; \num{0} \texttt{4xx}; \num{0} \texttt{5xx} & Zero respostas de erro do servidor em todos os conjunto de ensaios. \\
+		Códigos \gls{http} no pico (11:14 / 11:04) & --- & $\approx \num{14000}$ / $\approx \num{2990}$ \texttt{2xx}; \num{0} \texttt{4xx}; \num{0} \texttt{5xx} & Zero respostas de erro do servidor em todos o conjunto de ensaios. \\
 		Latência de cauda (\textit{back-end}, \num{1000} \glspl{vu}) & --- & $P_{50}=\SI{12,63}{\second}$; $P_{95}=\SI{18,74}{\second}$; $P_{99}=\SI{22,33}{\second}$ & Fila de espera sob saturação com degradação controlada (\num{0} quedas). \\
 		\rowcolor{rowshade}
 		Registos de erro (\textit{Error logs}) & \num{0} erros & \num{0} erros & Ausência total de exceções não tratadas ou falhas de ligação. \\
@@ -198,7 +198,7 @@ A Tabela~\ref{tab:telemetria_railway} e as Figuras~\ref{fig:railway_cpu_ram} e~\
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.86\textwidth]{06_Railway_Observability_CPU_RAM_Rede_Publica.png}
-	\caption{Telemetria \textit{Railway Observability}: utilização de CPU, memória RAM e tráfego de rede na aplicação servidora e no servidor \textit{MySQL} durante a conjunto de ensaios.}
+	\caption{Telemetria \textit{Railway Observability}: utilização de CPU, memória RAM e tráfego de rede na aplicação servidora e no servidor \textit{MySQL} durante o conjunto de ensaios.}
 	\label{fig:railway_cpu_ram}
 \end{figure}
 
