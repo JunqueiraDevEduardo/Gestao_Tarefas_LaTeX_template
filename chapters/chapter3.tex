@@ -111,7 +111,7 @@ Nos testes locais iniciais recorreu-se ao túnel reverso \textit{ngrok} (v3.39.1
 
 A Listagem~\ref{lst:dockerfile} mostra o \texttt{Dockerfile} \textit{multi-stage} que compila o pacote \gls{war} com \texttt{eclipse-temurin:25-jdk} e gera uma imagem de execução leve baseada apenas em \texttt{eclipse-temurin:25-jre}. A porta, a ligação \textit{MySQL} e o segredo \gls{jwt} são injetados por variáveis de ambiente (\texttt{PORT}, \texttt{DB\_URL}, \texttt{DB\_USERNAME}, \texttt{DB\_PASSWORD} e \texttt{JWT\_SECRET}). A cada atualização no \textit{GitHub}, a plataforma \textit{Railway} recompila automaticamente a imagem e disponibiliza o serviço em \url{https://gestao-de-tarefas-rest-api-production.up.railway.app}.
 
-\begin{lstlisting}[language=bash, caption={Ficheiro \texttt{tarefas-api/Dockerfile} (\textit{build multi-stage} Java~25 para produção 24/7 no \textit{Railway}).}, label={lst:dockerfile}]
+\begin{lstlisting}[language=bash, caption={Ficheiro \texttt{tarefas-api/Dockerfile} (\textit{build multi-stage} Java~25 para execução 24/7 no \textit{Railway}).}, label={lst:dockerfile}]
 # Stage 1: Build the Spring Boot WAR with Maven Wrapper on JDK 25
 FROM eclipse-temurin:25-jdk AS build
 WORKDIR /app
