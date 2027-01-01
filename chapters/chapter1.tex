@@ -54,8 +54,9 @@ O objetivo geral consiste em conceber, implementar, publicar no servidor públic
 
 	\textbf{III} Reforçar a segurança e a rastreabilidade através de autenticação \gls{stateless} com \gls{jwt} (HS384) e invalidação persistida em base de dados, cifragem \gls{bcrypt} (custo~12) com migração transparente de contas \gls{pbkdf2} legadas, \gls{rbac_term} (\texttt{ADMIN} e \texttt{UTILIZADOR}), visibilidade do criador de cada tarefa e ativação ou desativação lógica de contas sem remoção definitiva.
 
-	\textbf{I} Manter as aplicações cliente desacopladas na primeira camada (interface \textit{Web} responsiva trilingue e cliente \textit{desktop} \textit{JavaFX}) sobre o mesmo formato \gls{json}/\gls{jwt}, contentorizar o serviço em \textit{Docker} e garantir disponibilidade 24/7 por \gls{https} na plataforma \textit{Railway}.
-	\item Validar experimentalmente funcionalidade, desempenho, carga e usabilidade através de testes automatizados no \textit{Postman}~\cite{PostmanPerfDocs}, ensaios sequenciais e concorrentes (\num{1}, \num{10}, \num{100} e \num{1000} \glspl{vu}) correlacionados com a telemetria da nuvem e um estudo público de \gls{usabilidade} \gls{sus} com \num{10} participantes.
+	\textbf{IV} Manter as aplicações cliente desacopladas na primeira camada (interface \textit{Web} responsiva trilingue e cliente \textit{desktop} \textit{JavaFX}) sobre o mesmo formato \gls{json}/\gls{jwt}, contentorizar o serviço em \textit{Docker} e garantir disponibilidade 24/7 por \gls{https} na plataforma \textit{Railway}.
+
+	 Validar experimentalmente funcionalidade, desempenho, carga e usabilidade através de testes automatizados no \textit{Postman}~\cite{PostmanPerfDocs}, ensaios sequenciais e concorrentes (\num{1}, \num{10}, \num{100} e \num{1000} \glspl{vu}) correlacionados com a telemetria da nuvem e um estudo público de \gls{usabilidade} \gls{sus} com \num{10} participantes.
 \end{enumerate}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
