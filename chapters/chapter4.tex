@@ -283,7 +283,7 @@ A análise conjunta dos dados funcionais, de carga, de telemetria e de usabilida
 
 	\textbf{IV:} O uso de \gls{bcrypt} (custo~12) e a verificação em \texttt{tokens\_autenticacao} garantem proteção criptográfica forte e invalidação imediata. No entando o ensaio preliminar de \num{20} \glspl{vu} com \textit{login} concorrente mostrou a conveniência de incluir o identificador único \texttt{jti} (UUID) no \textit{payload} \gls{jwt} para impedir colisões de assinatura dentro do mesmo segundo.
 
-	 O registo do criador (\texttt{criador}), a ativação ou desativação lógica (\texttt{ATIVO}/\texttt{INATIVO}) sem remoção definitiva e a publicação permanente em \textit{Docker} + \textit{Railway} mantiveram o esquema físico intacto (sem alterações \gls{ddl}) e permitiram os ensaios públicos de carga e de usabilidade.
+	\textbf{I:} O registo do criador (\texttt{criador}), a ativação ou desativação lógica (\texttt{ATIVO}/\texttt{INATIVO}) sem remoção definitiva e a publicação permanente em \textit{Docker} + \textit{Railway} mantiveram o esquema físico intacto (sem alterações \gls{ddl}) e permitiram os ensaios públicos de carga e de usabilidade.
 	\item A pontuação global \gls{sus} de \num{81,50} (mediana \num{85,00}, \textit{Bom}, com \num{9} em \num{10} utilizadores entre \num{75,0} e \num{100,0}) confirma a facilidade de aprendizagem e a responsividade da interface \textit{Web}. Ao mesmo tempo, o parecer crítico de $P_6$ mostrou que opções centradas na integridade académica da \gls{api} (ausência de \texttt{DELETE}, cor única nas prioridades e enquadramento técnico na página inicial) beneficiam de refinamento visual, tradução integral de metadados e mecanismos explícitos de proteção de dados (RGPD) em versões futuras.
 \end{enumerate}
 
