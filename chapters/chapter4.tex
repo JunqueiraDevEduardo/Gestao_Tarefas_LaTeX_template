@@ -163,7 +163,7 @@ O comportamento sob concorrência foi avaliado no \textit{Postman Performance Ru
 	\label{fig:postman_carga}
 \end{figure}
 
-Adicionalmente, um ensaio preliminar de \textit{back-end} com \num{20} \glspl{vu} durante \SI{2}{\minute} com chamadas simultâneas a \texttt{POST /api/auth/login} (\num{3256} pedidos, \SI{26,84}{\req\per\second}, \SI{730}{\milli\second}) revelou um efeito técnico relevante: autenticações concorrentes do mesmo utilizador dentro do mesmo segundo causaram colisão na restrição \texttt{UNIQUE(token)} de \texttt{tokens\_autenticacao} (pois \texttt{iat} tem resolução de \SI{1}{\second}), a par do custo computacional intencional de \gls{bcrypt}~\cite{Provos1999,OWASP_Password}. Este resultado confirmou a vantagem de separar a emissão de \textit{tokens} dos testes de leitura e justifica a adição futura do campo \texttt{jti} (UUID).
+Num ensaio preliminar de \textit{back-end} com \num{20} \glspl{vu} durante \SI{2}{\minute} com chamadas simultâneas a \texttt{POST /api/auth/login} (\num{3256} pedidos, \SI{26,84}{\req\per\second}, \SI{730}{\milli\second}) revelou um efeito técnico relevante: autenticações concorrentes do mesmo utilizador dentro do mesmo segundo causaram colisão na restrição \texttt{UNIQUE(token)} de \texttt{tokens\_autenticacao} (pois \texttt{iat} tem resolução de \SI{1}{\second}), a par do custo computacional intencional de \gls{bcrypt}~\cite{Provos1999,OWASP_Password}. Este resultado confirmou a vantagem de separar a emissão de \textit{tokens} dos testes de leitura e justifica a adição futura do campo \texttt{jti} (UUID).
 
 \subsection{Telemetria da Infraestrutura na Nuvem (\textit{Railway Observability})}
 
