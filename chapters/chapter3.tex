@@ -11,7 +11,7 @@ Para responder aos requisitos especificados no capítulo anterior, projetou-se e
 \section{Ferramentas e Tecnologias}
 \label{sec:ferramentas_tecnologias}
 
-Para substituir os \textit{Jakarta Servlets} manuais do Trabalho N.\textordmasculine~1 por um serviço \textit{Web} \gls{rest} modular e preparado para crescer sob carga, avaliaram-se as principais opções do ecossistema Java (\textit{Apache Axis2}, \textit{Jersey}/\gls{jaxrs} e \textit{Spring Boot}~\cite{SpringBootDocs}) e as alternativas de disponibilização remota (\textit{Vercel}, túnel \textit{ngrok}~\cite{NgrokDocs} e publicação contínua em \textit{Docker} + \textit{Railway}). A Tabela~\ref{tab:comparacao_tech} sintetiza os critérios técnicos que orientaram cada escolha.
+Para substituir os \textit{Jakarta Servlets} manuais do Trabalho N.\textordmasculine~1 por um serviço \textit{Web} \gls{rest} modular e preparado para crescer sob carga, avaliaram-se as principais opções do ambiente Java (\textit{Apache Axis2}, \textit{Jersey}/\gls{jaxrs} e \textit{Spring Boot}~\cite{SpringBootDocs}) e as alternativas de disponibilização remota (\textit{Vercel}, túnel \textit{ngrok}~\cite{NgrokDocs} e publicação contínua em \textit{Docker} + \textit{Railway}). A Tabela~\ref{tab:comparacao_tech} sintetiza os critérios técnicos que orientaram cada escolha.
 
 \begin{table}[H]
 	\centering
@@ -21,7 +21,7 @@ Para substituir os \textit{Jakarta Servlets} manuais do Trabalho N.\textordmascu
 	\setlength{\tabcolsep}{4pt}
 	\begin{tabularx}{\textwidth}{L{2.4cm} L{2.3cm} Y L{2.5cm}}
 		\toprule
-		\tabhead{Opção} & \tabhead{Tipo / Ecossistema} & \tabhead{Avaliação Técnica no Contexto do Projeto} & \tabhead{Decisão} \\
+		\tabhead{Opção} & \tabhead{Tipo / Ambiente} & \tabhead{Avaliação Técnica no Contexto do Projeto} & \tabhead{Decisão} \\
 		\midrule
 		\textit{Apache Axis2} & \gls{soap}/\gls{xml} (WSDL) & Verboso para \gls{rest}/\gls{json} (exige \texttt{axis2.xml}, \texttt{services.xml} e \texttt{.aar}); no \textit{Tomcat~11} requer especificamente o \gls{war} 2.0.2. & Descartado \\
 		\rowcolor{rowshade}
