@@ -140,6 +140,30 @@ O comportamento sob concorrência foi avaliado no \textit{Postman Performance Ru
 \end{figure}
 
 
+\begin{table}[H]
+	\centering
+	\caption{Teste 2: Carga concorrente (\num{1}, \num{10}, \num{100} e \num{1000} \glspl{vu} simultâneos durante \SI{1}{\minute}, perfil \textit{Fixed}).}
+	\label{tab:carga_1_1000}
+	\scriptsize
+	\setlength{\tabcolsep}{4pt}
+	\begin{tabular}{C{2.4cm} C{1.4cm} C{2.0cm} C{2.0cm} C{2.2cm} C{1.5cm}}
+		\toprule
+		\tabhead{Camada} & \tabhead{\glspl{vu} ($N$)} & \tabhead{Total Pedidos} & \tabhead{Latência Média} & \tabhead{$\lambda$ (\si{\req\per\second})} & \tabhead{Erro (\si{\percent})} \\
+		\midrule
+		\multirow{4}{*}{\shortstack{\textit{Back-end}\\(API REST)}} & \num{1} & \num{180} & \SI{320}{\milli\second} & \num{2,98} & \SI{0,00}{\percent} \\
+		& \num{10} & \num{1735} & \SI{335}{\milli\second} & \num{28,32} & \SI{0,00}{\percent} \\
+		& \num{100} & \num{5047} & \SI{1180}{\milli\second} & \num{82,44} & \SI{0,00}{\percent} \\
+		& \num{1000} & \num{6879} & \SI{8770}{\milli\second} & \num{112,28} & \SI{0,00}{\percent} \\
+		\midrule
+		\multirow{4}{*}{\shortstack{\textit{Front-end}\\(\texttt{GET /})}} & \num{1} & \num{203} & \SI{281}{\milli\second} & \num{3,37} & \SI{0,00}{\percent} \\
+		& \num{10} & \num{2206} & \SI{260}{\milli\second} & \num{36,49} & \SI{0,00}{\percent} \\
+		& \num{100} & \num{18487} & \SI{310}{\milli\second} & \num{301,42} & \SI{0,00}{\percent} \\
+		& \num{1000} & \num{26448} & \SI{2200}{\milli\second} & \num{432,00} & \SI{0,00}{\percent} \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+
 Num ensaio preliminar de \textit{back-end} com \num{20} \glspl{vu} durante \SI{2}{\minute} com chamadas simultâneas a \texttt{POST /api/auth/login} (\num{3256} pedidos, \SI{26,84}{\req\per\second}, \SI{730}{\milli\second}) revelou um efeito técnico relevante: autenticações concorrentes do mesmo utilizador dentro do mesmo segundo causaram colisão na restrição \texttt{UNIQUE(token)} de \texttt{tokens\_autenticacao} (pois \texttt{iat} tem resolução de \SI{1}{\second}), a par do custo computacional intencional de \gls{bcrypt}~\cite{Provos1999,OWASP_Password}. Este resultado confirmou a vantagem de separar a emissão de \textit{tokens} dos testes de leitura e justifica a adição futura do campo \texttt{jti} (UUID).
 
 \subsection{Telemetria da Infraestrutura na Nuvem (\textit{Railway Observability})}
