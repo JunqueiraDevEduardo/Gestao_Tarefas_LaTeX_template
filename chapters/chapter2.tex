@@ -13,7 +13,7 @@ A passagem de um protótipo académico local para um serviço multiutilizador em
 
 Gerir tarefas num ambiente distribuído multiutilizador implica mais do que guardar registos numa base de dados. Numa \gls{arquitetura_tres_camadas}, a aplicação servidora na camada intermédia funciona como fronteira central de confiança: tem de isolar os dados de cada utilizador, servir clientes distintos (navegador \textit{Web} e aplicação cliente \textit{desktop}) sem duplicar a lógica da aplicação, preservar a rastreabilidade das operações efetuadas e manter estabilidade sob picos elevados de pedidos concorrentes.
 
-A revisão crítica do protótipo construído no Trabalho N.\textordmasculine~1~\cite{Junqueira2026T1} pôs a descoberto seis limitações que impediam a sua utilização como serviço distribuído permanente:
+A revisão crítica do protótipo construído no Trabalho N.\textordmasculine~1~\cite{Junqueira2026T1} mostrou seis limitações que impediam a sua utilização como serviço distribuído permanente:
 \begin{enumerate}
 	\item A terceira camada possuía apenas duas tabelas (\texttt{utilizadores} e \texttt{tarefas}), o que impedia guardar descrições detalhadas, categorias temáticas, prioridades, prazos de conclusão (\textit{deadlines}) e metadados completos das contas.
 	\item A autenticação por \textit{cookie} (\texttt{JSESSIONID}) mantinha estado de sessão no servidor, em desacordo com o princípio \gls{stateless} do estilo \gls{rest}~\cite{Fielding2000}, e impedia o registo e a invalidação imediata de credenciais na base de dados após o encerramento de sessão.
