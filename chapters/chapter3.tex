@@ -247,6 +247,7 @@ A aplicação servidora \texttt{tarefas-api} (camada intermédia) substitui os \
 
 A Listagem~\ref{lst:password_service} apresenta a implementação de \texttt{PasswordSecurityService.java}. Esta classe cifra novos registos com \gls{bcrypt} (fator de custo~12)~\cite{Provos1999,OWASP_Password}, valida contas \gls{pbkdf2} legadas (\texttt{120000:sal:hash}) em tempo constante através de \texttt{MessageDigest.isEqual} e promove automaticamente a atualização para \gls{bcrypt} no primeiro \textit{login} válido.
 
+\newpage
 \begin{lstlisting}[language=Java, basicstyle=\scriptsize\ttfamily, caption={Implementação de \texttt{PasswordSecurityService.java} (BCrypt 12 com migração transparente de PBKDF2).}, label={lst:password_service}]
 @Service
 public class PasswordSecurityService {
