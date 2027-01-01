@@ -132,7 +132,7 @@ ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT:-8080} -jar app.war"]
 
 O modelo de dados da terceira camada evoluiu em três fases: começou com duas tabelas no Trabalho N.\textordmasculine~1, passou pela normalização para cinco entidades (com a data de registo integrada diretamente em \texttt{utilizadores.data\_registo}) e ficou definido em \path{DataBase/gestao_tarefas.sql}. Nessa versão final uniformizaram-se as chaves primárias (\texttt{id}) e as chaves estrangeiras no singular (\texttt{utilizador\_id}, \texttt{categoria\_id} e \texttt{prioridade\_id}), acrescentaram-se restrições \texttt{UNIQUE} e definiu-se \texttt{tokens\_autenticacao.token} como \texttt{VARCHAR(512)}. Todas as funcionalidades introduzidas posteriormente, como a rastreabilidade do criador e a ativação ou desativação lógica de contas, apoiaram-se neste esquema físico sem qualquer alteração \gls{ddl}.
 
-A Figura~\ref{fig:modelo_er_final} apresenta o modelo relacional final correspondente a \path{DataBase/gestao_tarefas.sql}, complementado pela Tabela~\ref{tab:dicionario_tabelas} e pelo excerto \gls{ddl} da Listagem~\ref{lst:sql_schema}.
+\noindentA Figura~\ref{fig:modelo_er_final} apresenta o modelo relacional final correspondente a \path{DataBase/gestao_tarefas.sql}, complementado pela Tabela~\ref{tab:dicionario_tabelas} e pelo excerto \gls{ddl} da Listagem~\ref{lst:sql_schema}.
 
 \begin{figure}[H]
 	\centering
